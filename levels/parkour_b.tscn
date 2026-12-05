@@ -1,0 +1,124 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/parkour_section.gd" id="1_section"]
+[ext_resource type="PackedScene" path="res://prefabs/world/kill_zone.tscn" id="2_killzone"]
+[ext_resource type="PackedScene" path="res://prefabs/world/floor_arrow.tscn" id="3_arrow"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_parkourB"]
+sky_top_color = Color(0.22, 0.37, 0.61, 1)
+sky_horizon_color = Color(0.71, 0.78, 0.86, 1)
+ground_bottom_color = Color(0.13, 0.15, 0.18, 1)
+ground_horizon_color = Color(0.55, 0.6, 0.66, 1)
+
+[sub_resource type="Sky" id="Sky_parkourB"]
+sky_material = SubResource("ProceduralSkyMaterial_parkourB")
+
+[sub_resource type="Environment" id="Environment_parkourB"]
+background_mode = 2
+sky = SubResource("Sky_parkourB")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[node name="ParkourB" type="Node3D"]
+script = ExtResource("1_section")
+platform_table = Array[Dictionary]([{
+"kind": "floor",
+"name": "Foso",
+"position": Vector3(12, -2.25, 0),
+"size": Vector3(30, 0.5, 14)
+}, {
+"name": "B1",
+"position": Vector3(3, -1, 0),
+"size": Vector3(3, 2, 3)
+}, {
+"name": "B2",
+"position": Vector3(8.5, -0.75, 0),
+"size": Vector3(3, 2.5, 3)
+}, {
+"name": "B3",
+"position": Vector3(14, -0.5, 0),
+"size": Vector3(3, 3, 3)
+}, {
+"name": "B4",
+"position": Vector3(19, -0.25, 0),
+"size": Vector3(3, 3.5, 3)
+}, {
+"name": "Mirador",
+"position": Vector3(25.5, 0.5, 0),
+"size": Vector3(5, 2, 5)
+}])
+ramp_table = Array[Dictionary]([{
+"name": "RampaFoso",
+"position": Vector3(3, -2, -6.5),
+"yaw_degrees": -90.0,
+"run": 5.0,
+"rise": 2.0,
+"width": 3.0,
+"thickness": 0.4
+}])
+checkpoint_table = Array[Dictionary]([{
+"name": "CP2",
+"position": Vector3(0, 0, 0)
+}])
+jump_table = Array[Dictionary]([{
+"name": "Entry a B1",
+"gap": 1.5,
+"rise": 0.0
+}, {
+"name": "B1 a B2",
+"gap": 2.5,
+"rise": 0.5
+}, {
+"name": "B2 a B3",
+"gap": 2.5,
+"rise": 0.5
+}, {
+"name": "B3 a B4",
+"gap": 2.0,
+"rise": 0.5
+}, {
+"name": "B4 a Mirador",
+"gap": 2.5,
+"rise": 0.0
+}])
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_parkourB")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.959931, -0.610865, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Entry" type="Marker3D" parent="."]
+position = Vector3(0, 0.1, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Exit" type="Marker3D" parent="."]
+position = Vector3(27, 1.6, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Arrows" type="Node3D" parent="."]
+
+[node name="ArrowB1" parent="Arrows" instance=ExtResource("3_arrow")]
+position = Vector3(3, 0.02, 0)
+
+[node name="ArrowB2" parent="Arrows" instance=ExtResource("3_arrow")]
+position = Vector3(8.5, 0.52, 0)
+
+[node name="ArrowB3" parent="Arrows" instance=ExtResource("3_arrow")]
+position = Vector3(14, 1.02, 0)
+
+[node name="ArrowB4" parent="Arrows" instance=ExtResource("3_arrow")]
+position = Vector3(19, 1.52, 0)
+
+[node name="ArrowMirador" parent="Arrows" instance=ExtResource("3_arrow")]
+position = Vector3(25.5, 1.52, 0)
+
+[node name="ArrowFoso" parent="Arrows" instance=ExtResource("3_arrow")]
+position = Vector3(3, -1.98, -4)
+rotation = Vector3(0, 1.5708, 0)
+
+[node name="KillZone" parent="." instance=ExtResource("2_killzone")]
+position = Vector3(11.5, -5, 0)
+size = Vector3(37, 2, 18)
