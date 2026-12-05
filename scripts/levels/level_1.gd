@@ -6,17 +6,22 @@ extends Node3D
 ## final y elimina los entornos y luces duplicados.
 
 const LEVEL_PATH: String = "res://levels/level_1.tscn"
+const KILL_ZONE_MARGIN: float = 12.0
+const KILL_ZONE_Y: float = -4.0
 
 @onready var maze_1: Node3D = $Maze1
 @onready var parkour_a: Node3D = $ParkourA
 @onready var maze_2: Node3D = $Maze2
 @onready var parkour_b: Node3D = $ParkourB
 @onready var goal: LevelGoal = $Goal
+@onready var kill_zone: KillZone = $KillZone
 
 
 func _ready() -> void:
 	_assemble_sections()
 	_remove_duplicate_lighting()
+	_remove_section_kill_zones()
+	_place_kill_zone()
 	_place_goal()
 
 	GameManager.register_level(LEVEL_PATH)
@@ -51,6 +56,41 @@ func _remove_duplicate_lighting() -> void:
 			var node: Node = section.get_node_or_null(node_name)
 			if node != null:
 				node.queue_free()
+
+
+## Las KillZone locales se solapan al ensamblar; se sustituyen por una global.
+func _remove_section_kill_zones() -> void:
+	for section: Node3D in [maze_1, parkour_a, maze_2, parkour_b]:
+		var local_zone: Node = section.get_node_or_null("KillZone")
+		if local_zone != null:
+			local_zone.queue_free()
+
+
+## Coloca una única KillZone por debajo del foso recuperable (top −2 m).
+func _place_kill_zone() -> void:
+	var points: Array[Vector3] = [
+		(maze_1.get_node("Entry") as Node3D).global_position,
+		(maze_1.get_node("Exit") as Node3D).global_position,
+		(parkour_a.get_node("Exit") as Node3D).global_position,
+		(maze_2.get_node("Exit") as Node3D).global_position,
+		(parkour_b.get_node("Exit") as Node3D).global_position,
+	]
+
+	var minimum: Vector3 = points[0]
+	var maximum: Vector3 = points[0]
+	for point: Vector3 in points:
+		minimum.x = minf(minimum.x, point.x)
+		minimum.z = minf(minimum.z, point.z)
+		maximum.x = maxf(maximum.x, point.x)
+		maximum.z = maxf(maximum.z, point.z)
+
+	var center: Vector3 = (minimum + maximum) * 0.5
+	kill_zone.global_position = Vector3(center.x, KILL_ZONE_Y, center.z)
+	kill_zone.size = Vector3(
+		maximum.x - minimum.x + KILL_ZONE_MARGIN * 2.0,
+		2.0,
+		maximum.z - minimum.z + KILL_ZONE_MARGIN * 2.0
+	)
 
 
 ## Coloca la meta a ras del Mirador, en el Exit de Parkour B.
