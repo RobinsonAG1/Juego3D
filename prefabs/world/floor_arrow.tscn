@@ -1,0 +1,23 @@
+[gd_scene load_steps=4 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_arrow.tres" id="1_material"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_arm_a"]
+size = Vector3(1, 0.03, 0.16)
+
+[sub_resource type="BoxMesh" id="BoxMesh_arm_b"]
+size = Vector3(1, 0.03, 0.16)
+
+[node name="FloorArrow" type="Node3D"]
+
+[node name="ArmA" type="MeshInstance3D" parent="."]
+position = Vector3(0.05, 0.025, -0.225)
+rotation = Vector3(0, -0.4636, 0)
+mesh = SubResource("BoxMesh_arm_a")
+material_override = ExtResource("1_material")
+
+[node name="ArmB" type="MeshInstance3D" parent="."]
+position = Vector3(0.05, 0.025, 0.225)
+rotation = Vector3(0, 0.4636, 0)
+mesh = SubResource("BoxMesh_arm_b")
+material_override = ExtResource("1_material")

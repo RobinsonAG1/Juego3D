@@ -1,0 +1,114 @@
+class_name Player
+extends CharacterBody3D
+
+## Jugador de plataformas 3D.
+##
+## Movimiento relativo a la cámara + salto con "coyote time" y "jump buffer".
+## El origen del nodo está a los pies del personaje.
+##
+## Valores por defecto (validados para el Nivel 1):
+##   Velocidad al correr ....... 6.0 m/s
+##   Altura de salto ........... 1.28 m
+##   Tiempo en el aire ......... 0.68 s
+##   Alcance horizontal ........ 4.09 m a velocidad de carrera
+##   Distancia de diseño (62 %)  2.54 m
+
+@export_group("Movimiento")
+@export_range(0.0, 20.0, 0.1) var walk_speed: float = 4.0
+@export_range(0.0, 20.0, 0.1) var run_speed: float = 6.0
+@export_range(0.1, 80.0, 0.1) var acceleration: float = 20.0
+@export_range(0.1, 80.0, 0.1) var deceleration: float = 28.0
+@export_range(0.0, 1.0, 0.05) var air_control: float = 0.65
+@export_range(0.1, 30.0, 0.1) var turn_speed: float = 14.0
+
+@export_group("Salto")
+@export_range(0.0, 20.0, 0.1) var jump_velocity: float = 7.5
+@export_range(0.0, 80.0, 0.1) var gravity: float = 22.0
+@export_range(0.0, 0.5, 0.01) var coyote_time: float = 0.12
+@export_range(0.0, 0.5, 0.01) var jump_buffer_time: float = 0.10
+@export_range(1.0, 100.0, 0.5) var max_fall_speed: float = 25.0
+
+@onready var camera_pivot: Node3D = $CameraPivot
+@onready var visual: Node3D = $Visual
+
+var _coyote_timer: float = 0.0
+var _jump_buffer_timer: float = 0.0
+
+
+func _ready() -> void:
+	floor_snap_length = 0.3
+
+
+func _physics_process(delta: float) -> void:
+	_update_jump_timers(delta)
+	_apply_gravity(delta)
+	_try_jump()
+	_move_horizontally(delta)
+	_face_movement(delta)
+	move_and_slide()
+
+
+func _update_jump_timers(delta: float) -> void:
+	# Coyote time: margen para saltar justo después de dejar una superficie.
+	if is_on_floor():
+		_coyote_timer = coyote_time
+	else:
+		_coyote_timer = maxf(_coyote_timer - delta, 0.0)
+
+	# Jump buffer: si el jugador pulsa un poco antes de aterrizar, se recuerda.
+	if Input.is_action_just_pressed("jump"):
+		_jump_buffer_timer = jump_buffer_time
+	else:
+		_jump_buffer_timer = maxf(_jump_buffer_timer - delta, 0.0)
+
+
+func _apply_gravity(delta: float) -> void:
+	if is_on_floor():
+		return
+
+	velocity.y = maxf(velocity.y - gravity * delta, -max_fall_speed)
+
+
+func _try_jump() -> void:
+	if _jump_buffer_timer <= 0.0 or _coyote_timer <= 0.0:
+		return
+
+	velocity.y = jump_velocity
+	_jump_buffer_timer = 0.0
+	_coyote_timer = 0.0
+
+
+func _move_horizontally(delta: float) -> void:
+	var input: Vector2 = Input.get_vector("move_left", "move_right", "move_forward", "move_back")
+
+	# La base de la cámara define "adelante" en el plano horizontal.
+	var cam_basis: Basis = camera_pivot.global_transform.basis
+	var direction: Vector3 = cam_basis.x * input.x + cam_basis.z * input.y
+	direction.y = 0.0
+	if direction.length_squared() > 0.0001:
+		direction = direction.normalized()
+
+	var target_speed: float = run_speed if Input.is_action_pressed("run") else walk_speed
+	var target_velocity: Vector3 = direction * target_speed
+	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
+	var control: float = 1.0 if is_on_floor() else air_control
+
+	if direction.length_squared() > 0.0001:
+		horizontal = horizontal.move_toward(target_velocity, acceleration * control * delta)
+	elif is_on_floor():
+		# En el aire sin input se conserva el impulso (clave para saltos largos).
+		horizontal = horizontal.move_toward(Vector3.ZERO, deceleration * delta)
+
+	velocity.x = horizontal.x
+	velocity.z = horizontal.z
+
+
+func _face_movement(delta: float) -> void:
+	var horizontal: Vector3 = Vector3(velocity.x, 0.0, velocity.z)
+	if horizontal.length_squared() < 0.04:
+		return
+
+	# El modelo mira hacia -Z, así que invertimos X y Z para orientarlo.
+	var target_yaw: float = atan2(-horizontal.x, -horizontal.z)
+	var weight: float = 1.0 - exp(-turn_speed * delta)
+	visual.rotation.y = lerp_angle(visual.rotation.y, target_yaw, weight)

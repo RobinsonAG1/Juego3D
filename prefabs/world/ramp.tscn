@@ -1,0 +1,27 @@
+[gd_scene load_steps=5 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/ramp.gd" id="1_ramp"]
+[ext_resource type="Material" path="res://assets/materials/mat_ramp.tres" id="2_material"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_default"]
+size = Vector3(5.385, 0.4, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape_default"]
+size = Vector3(5.385, 0.4, 3)
+
+[node name="Ramp" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_ramp")
+run = 5.0
+rise = 2.0
+width = 3.0
+thickness = 0.4
+surface_material = ExtResource("2_material")
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_default")
+material_override = ExtResource("2_material")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape_default")
