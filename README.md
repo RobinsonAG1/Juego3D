@@ -1,12 +1,12 @@
 # Laberinto 3D — Nivel 1 (greybox)
 
-Estado: Fases 1–5 completadas (diseño, prefabs, Laberinto 1, Parkour A y Laberinto 2).
+Estado: Fases 1–6 completadas (diseño, prefabs, Laberinto 1, Parkour A, Laberinto 2 y Parkour B).
 Probado con **Godot 4.7.2** (debería abrir en cualquier Godot 4.x reciente).
 
 ## Cómo probar
 
 1. Abre `project.godot` con Godot 4.
-2. Pulsa **F5** (escena de prueba) o **F6** con `levels/maze_1.tscn`, `levels/test_parkour_a.tscn` o `levels/test_maze_2.tscn` abierta.
+2. Pulsa **F5** (escena de prueba) o **F6** con `levels/maze_1.tscn`, `levels/test_parkour_a.tscn`, `levels/test_maze_2.tscn` o `levels/test_parkour_b.tscn` abierta.
 
 ## Controles
 
@@ -30,6 +30,8 @@ levels/
   test_parkour_a.tscn      # Prueba aislada de parkour A
   maze_2.tscn              # Laberinto 2 generado
   test_maze_2.tscn         # Prueba aislada del Laberinto 2
+  parkour_b.tscn           # Sección de parkour B
+  test_parkour_b.tscn      # Prueba aislada de parkour B
 prefabs/
   player/player.tscn       # Jugador con cámara integrada
   world/
@@ -53,6 +55,7 @@ scripts/
   levels/parkour_section.gd # Constructor de parkour por tablas
   levels/test_parkour_a.gd # Checkpoint inicial de la prueba
   levels/test_maze_2.gd    # Checkpoint inicial de la prueba
+  levels/test_parkour_b.gd # Checkpoint inicial de la prueba
 ```
 
 Dónde va cada script:
@@ -61,9 +64,10 @@ Dónde va cada script:
 - `third_person_camera.gd` → nodo **CameraPivot** dentro del prefab.
 - `test_level.gd` → nodo raíz **TestLevel** de la escena de prueba.
 - `maze_1.gd` → nodo raíz **Maze1** de `levels/maze_1.tscn`.
-- `parkour_section.gd` → nodo raíz **ParkourA** (y futuras secciones de parkour).
+- `parkour_section.gd` → nodo raíz **ParkourA** o **ParkourB**.
 - `test_parkour_a.gd` → nodo raíz **TestParkourA** de la escena de prueba.
 - `test_maze_2.gd` → nodo raíz **TestMaze2** de la escena de prueba.
+- `test_parkour_b.gd` → nodo raíz **TestParkourB** de la escena de prueba.
 
 ## Laberinto 1 — El Patio de Piedra
 
@@ -113,6 +117,32 @@ El origen de la sección es su marcador **Entry**, en el borde del Laberinto 1.
 - No tiene checkpoint propio: se conserva CP1 de Parkour A.
 - Verificado: 25 celdas libres, todas alcanzables, ruta más corta de 15 pasos,
   aperturas oeste y este libres de muros.
+
+## Parkour B — Ascenso al Mirador
+
+- **Entry** local en `(0, 0,1, 0)`: coincide con el Exit del Laberinto 2.
+- **CP2** al inicio, en `(0, 0, 0)`, sobre el suelo de entrada.
+- Plataformas: **B1** top 0,0; **B2** top 0,5; **B3** top 1,0; **B4** top 1,5;
+  **Mirador** top 1,5 (5×5 m).
+- Saltos: 1,5 / 2,5 / 2,5 / 2,0 / 2,5 m, con subidas de 0 / 0,5 / 0,5 / 0,5 / 0 m.
+
+| Tramo | Hueco | Subida |
+|---|---|---|
+| Entry → B1 | 1,5 m | 0,0 m |
+| B1 → B2 | 2,5 m | 0,5 m |
+| B2 → B3 | 2,5 m | 0,5 m |
+| B3 → B4 | 2,0 m | 0,5 m |
+| B4 → Mirador | 2,5 m | 0,0 m |
+
+- **Foso** 2 m por debajo, con rampa de recuperación de 5 m / 2 m (21,8°).
+- **Exit** local en `(27, 1,6, 0)`, sobre el Mirador. La meta se colocará ahí al
+  ensamblar `level_1`.
+- **6 flechas**: B1–B4, Mirador y rampa del foso.
+- **KillZone** de 37×2×18 m centrada en `(11,5, -5, 0)`.
+- Validación automática: **5 saltos válidos**; hueco máximo 2,5 m = **61,1 %**
+  del alcance de 4,09 m; subidas máximas de 0,5 m.
+- Verificado con raycasts: B1 = 0,0 m; B2 = 0,5 m; B3 = 1,0 m; B4 = 1,5 m;
+  Mirador = 1,5 m; rampa del foso a −1,8 m. **0 fallos**.
 
 ## Recorrido de prueba
 
@@ -198,8 +228,12 @@ Todos los valores están exportados en el inspector de `Player`:
 - [ ] En `test_parkour_a`: recorrer la pasarela y comprobar la bajada suave.
 - [ ] En `test_maze_2`: entrar por el oeste, seguir las flechas y llegar al faro.
 - [ ] En `test_maze_2`: comprobar que la salida este está abierta.
+- [ ] En `test_parkour_b`: cruzar los cinco saltos y activar CP2.
+- [ ] En `test_parkour_b`: caer al foso y subir por la rampa de recuperación.
+- [ ] En `test_parkour_b`: llegar al Mirador y comprobar el Exit.
 
 ## Siguiente paso propuesto
 
-Fase 6: construir `parkour_b`, con CP2 al inicio y su Entry coincidiendo con el
-Exit del Laberinto 2.
+Fase 7: ensamblar `level_1` alineando los marcadores de las cuatro secciones y
+colocar la meta sobre el Exit de Parkour B. Si no existe `level_2.tscn`, la meta
+mostrará “Nivel 2 próximamente”.
