@@ -1,0 +1,80 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/maze_generator.gd" id="1_maze"]
+[ext_resource type="PackedScene" path="res://prefabs/world/beacon.tscn" id="2_beacon"]
+[ext_resource type="PackedScene" path="res://prefabs/world/floor_arrow.tscn" id="3_arrow"]
+[ext_resource type="PackedScene" path="res://prefabs/world/kill_zone.tscn" id="4_killzone"]
+[ext_resource type="Material" path="res://assets/materials/mat_wall.tres" id="5_wall"]
+[ext_resource type="Material" path="res://assets/materials/mat_floor.tres" id="6_floor"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_maze2"]
+sky_top_color = Color(0.22, 0.37, 0.61, 1)
+sky_horizon_color = Color(0.71, 0.78, 0.86, 1)
+ground_bottom_color = Color(0.13, 0.15, 0.18, 1)
+ground_horizon_color = Color(0.55, 0.6, 0.66, 1)
+
+[sub_resource type="Sky" id="Sky_maze2"]
+sky_material = SubResource("ProceduralSkyMaterial_maze2")
+
+[sub_resource type="Environment" id="Environment_maze2"]
+background_mode = 2
+sky = SubResource("Sky_maze2")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[node name="Maze2" type="Node3D"]
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_maze2")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.959931, -0.610865, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Maze" type="Node3D" parent="."]
+script = ExtResource("1_maze")
+maze_text = "#########\n S      #\n### ### #\n#     # #\n# #######\n#       E\n#########"
+cell_size = 3.0
+wall_height = 2.5
+floor_thickness = 0.5
+start_at_origin = true
+generate_floor = true
+beacon_scene = ExtResource("2_beacon")
+wall_material = ExtResource("5_wall")
+floor_material = ExtResource("6_floor")
+
+[node name="Entry" type="Marker3D" parent="."]
+position = Vector3(-4.5, 0.1, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Exit" type="Marker3D" parent="."]
+position = Vector3(22.5, 0.1, 12)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Arrows" type="Node3D" parent="."]
+
+[node name="ArrowStart" parent="Arrows" instance=ExtResource("3_arrow")]
+position = Vector3(0, 0.02, 0)
+
+[node name="ArrowTurnA" parent="Arrows" instance=ExtResource("3_arrow")]
+position = Vector3(6, 0.02, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="ArrowTurnB" parent="Arrows" instance=ExtResource("3_arrow")]
+position = Vector3(6, 0.02, 6)
+rotation = Vector3(0, 3.1416, 0)
+
+[node name="ArrowTurnC" parent="Arrows" instance=ExtResource("3_arrow")]
+position = Vector3(0, 0.02, 6)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="ArrowTurnD" parent="Arrows" instance=ExtResource("3_arrow")]
+position = Vector3(0, 0.02, 12)
+
+[node name="ArrowExit" parent="Arrows" instance=ExtResource("3_arrow")]
+position = Vector3(18, 0.02, 12)
+
+[node name="KillZone" parent="." instance=ExtResource("4_killzone")]
+position = Vector3(9, -3, 6)
+size = Vector3(48, 2, 30)
