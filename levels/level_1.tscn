@@ -1,0 +1,21 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://levels/maze_1.tscn" id="1_maze1"]
+[ext_resource type="PackedScene" path="res://levels/parkour_a.tscn" id="2_parkour_a"]
+[ext_resource type="PackedScene" path="res://levels/maze_2.tscn" id="3_maze2"]
+[ext_resource type="PackedScene" path="res://levels/parkour_b.tscn" id="4_parkour_b"]
+[ext_resource type="PackedScene" path="res://prefabs/world/level_goal.tscn" id="5_goal"]
+[ext_resource type="Script" path="res://scripts/levels/level_1.gd" id="6_level"]
+
+[node name="Level1" type="Node3D"]
+script = ExtResource("6_level")
+
+[node name="Maze1" parent="." instance=ExtResource("1_maze1")]
+
+[node name="ParkourA" parent="." instance=ExtResource("2_parkour_a")]
+
+[node name="Maze2" parent="." instance=ExtResource("3_maze2")]
+
+[node name="ParkourB" parent="." instance=ExtResource("4_parkour_b")]
+
+[node name="Goal" parent="." instance=ExtResource("5_goal")]
