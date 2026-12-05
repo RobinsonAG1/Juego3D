@@ -1,0 +1,28 @@
+[gd_scene load_steps=7 format=3]
+
+[ext_resource type="PackedScene" path="res://prefabs/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://prefabs/world/platform.tscn" id="2_platform"]
+[ext_resource type="PackedScene" path="res://prefabs/world/kill_zone.tscn" id="3_killzone"]
+[ext_resource type="PackedScene" path="res://prefabs/world/floor_arrow.tscn" id="4_arrow"]
+[ext_resource type="PackedScene" path="res://levels/parkour_a.tscn" id="5_parkour"]
+[ext_resource type="Script" path="res://scripts/levels/test_parkour_a.gd" id="6_test"]
+
+[node name="TestParkourA" type="Node3D"]
+script = ExtResource("6_test")
+
+[node name="ParkourA" parent="." instance=ExtResource("5_parkour")]
+
+[node name="StartLedge" parent="." instance=ExtResource("2_platform")]
+position = Vector3(-3, -1, 0)
+size = Vector3(6, 2, 3)
+
+[node name="StartArrow" parent="." instance=ExtResource("4_arrow")]
+position = Vector3(-1.5, 0.02, 0)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector3(-3, 0.1, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="KillZone" parent="." instance=ExtResource("3_killzone")]
+position = Vector3(-3, -5, 0)
+size = Vector3(18, 2, 16)
