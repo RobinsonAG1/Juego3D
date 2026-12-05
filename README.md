@@ -1,12 +1,12 @@
 # Laberinto 3D — Nivel 1 (greybox)
 
-Estado: Fase 1 (diseño), Fase 2 (prefabs y GameManager) y Fase 3 (Laberinto 1) completadas.
+Estado: Fases 1–4 completadas (diseño, prefabs, Laberinto 1 y Parkour A).
 Probado con **Godot 4.7.2** (debería abrir en cualquier Godot 4.x reciente).
 
 ## Cómo probar
 
 1. Abre `project.godot` con Godot 4.
-2. Pulsa **F5** (escena de prueba) o **F6** con `levels/maze_1.tscn` abierta.
+2. Pulsa **F5** (escena de prueba) o **F6** con `levels/maze_1.tscn` o `levels/test_parkour_a.tscn` abierta.
 
 ## Controles
 
@@ -26,6 +26,8 @@ project.godot
 levels/
   test_level.tscn          # Escena de prueba (main scene)
   maze_1.tscn              # Laberinto 1 generado
+  parkour_a.tscn           # Sección de parkour A
+  test_parkour_a.tscn      # Prueba aislada de parkour A
 prefabs/
   player/player.tscn       # Jugador con cámara integrada
   world/
@@ -46,6 +48,8 @@ scripts/
   world/                   # Scripts de los prefabs
   levels/test_level.gd     # Red de seguridad temporal
   levels/maze_1.gd         # Ensamblado del Laberinto 1
+  levels/parkour_section.gd # Constructor de parkour por tablas
+  levels/test_parkour_a.gd # Checkpoint inicial de la prueba
 ```
 
 Dónde va cada script:
@@ -54,6 +58,8 @@ Dónde va cada script:
 - `third_person_camera.gd` → nodo **CameraPivot** dentro del prefab.
 - `test_level.gd` → nodo raíz **TestLevel** de la escena de prueba.
 - `maze_1.gd` → nodo raíz **Maze1** de `levels/maze_1.tscn`.
+- `parkour_section.gd` → nodo raíz **ParkourA** (y futuras secciones de parkour).
+- `test_parkour_a.gd` → nodo raíz **TestParkourA** de la escena de prueba.
 
 ## Laberinto 1 — El Patio de Piedra
 
@@ -66,6 +72,28 @@ Dónde va cada script:
 - **KillZone** de 64×2×48 m centrada en `(18, -3, 12)`.
 - El spawn se registra como **checkpoint inicial**; al caer se reaparece ahí.
 - Verificado: 37 bloques de muro, 70 celdas libres y ruta más corta de 29 pasos.
+
+## Parkour A — Salto del foso
+
+Se construye con `parkour_section.gd` a partir de tablas `Array[Dictionary]`.
+El origen de la sección es su marcador **Entry**, en el borde del Laberinto 1.
+
+| Tramo | Medida |
+|---|---|
+| Entry → P1 | hueco 1,5 m, subida 0,0 m |
+| P1 → P2 | hueco 2,5 m, subida 0,5 m |
+| P2 → P3 | hueco 2,5 m, subida 0,5 m |
+| Foso | suelo 2 m por debajo, con rampa de recuperación 5 m / 2 m (21,8°) |
+| Pasarela tras P3 | 1 m llano + 4 m rampa (4,3°) + 1 m llano, 3 m de ancho |
+| Salida | `(21,5, 0,7, 0)` local, 0,7 m por debajo de P3 |
+
+- **CP1** sobre P3, en `(14, 1, 0)`.
+- Flechas en P1, P3, el foso y la salida.
+- **KillZone** de 27×2×18 m centrada en `(10,5, -5, 0)`.
+- Validación automática: 3 saltos válidos; hueco máximo 2,5 m = **61,1 %**
+  del alcance de 4,09 m; subidas de 0,5 m.
+- Verificado con raycasts: P1 = 0,0 m; P2 = 0,5 m; P3 = 1,0 m;
+  rampa de pasarela a 0,85 m en su punto medio; salida = 0,7 m.
 
 ## Recorrido de prueba
 
@@ -146,9 +174,11 @@ Todos los valores están exportados en el inspector de `Player`:
 - [ ] Esc libera el ratón; clic lo recaptura.
 - [ ] En `maze_1`: salir del spawn, seguir las flechas y llegar al faro.
 - [ ] En `maze_1`: caer por el borde este y comprobar el fundido y el respawn.
+- [ ] En `test_parkour_a`: cruzar los tres saltos y activar CP1.
+- [ ] En `test_parkour_a`: caer al foso y subir por la rampa de recuperación.
+- [ ] En `test_parkour_a`: recorrer la pasarela y comprobar la bajada suave.
 
 ## Siguiente paso propuesto
 
-Fase 4: construir `parkour_a` (rampa del foso, P1–P3 y pasarela), con su
-marcador Entry coincidiendo con el Exit del Laberinto 1 y validación automática
-de saltos.
+Fase 5: ensamblar `maze_2` (9×7 casillas), con su marcador Entry coincidiendo
+con el Exit de `parkour_a` y el Exit preparado para `parkour_b`.
