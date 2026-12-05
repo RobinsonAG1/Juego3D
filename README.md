@@ -1,12 +1,13 @@
 # Laberinto 3D — Nivel 1 (greybox)
 
-Estado: Fases 1–6 completadas (diseño, prefabs, Laberinto 1, Parkour A, Laberinto 2 y Parkour B).
+Estado: Fases 1–7 completadas (diseño, prefabs, Laberinto 1, Parkour A, Laberinto 2, Parkour B y ensamblado final).
 Probado con **Godot 4.7.2** (debería abrir en cualquier Godot 4.x reciente).
 
 ## Cómo probar
 
 1. Abre `project.godot` con Godot 4.
-2. Pulsa **F5** (escena de prueba) o **F6** con `levels/maze_1.tscn`, `levels/test_parkour_a.tscn`, `levels/test_maze_2.tscn` o `levels/test_parkour_b.tscn` abierta.
+2. Pulsa **F5** para jugar el **Nivel 1 completo** (`levels/level_1.tscn`).
+3. Para probar una sección suelta, abre su escena y pulsa **F6**: `maze_1`, `test_parkour_a`, `test_maze_2` o `test_parkour_b`.
 
 ## Controles
 
@@ -24,7 +25,8 @@ Probado con **Godot 4.7.2** (debería abrir en cualquier Godot 4.x reciente).
 ```text
 project.godot
 levels/
-  test_level.tscn          # Escena de prueba (main scene)
+  level_1.tscn             # Nivel 1 ensamblado (main scene)
+  test_level.tscn          # Prototipo inicial de pruebas
   maze_1.tscn              # Laberinto 1 generado
   parkour_a.tscn           # Sección de parkour A
   test_parkour_a.tscn      # Prueba aislada de parkour A
@@ -52,6 +54,7 @@ scripts/
   world/                   # Scripts de los prefabs
   levels/test_level.gd     # Red de seguridad temporal
   levels/maze_1.gd         # Ensamblado del Laberinto 1
+  levels/level_1.gd        # Ensamblado del Nivel 1 por marcadores
   levels/parkour_section.gd # Constructor de parkour por tablas
   levels/test_parkour_a.gd # Checkpoint inicial de la prueba
   levels/test_maze_2.gd    # Checkpoint inicial de la prueba
@@ -64,6 +67,7 @@ Dónde va cada script:
 - `third_person_camera.gd` → nodo **CameraPivot** dentro del prefab.
 - `test_level.gd` → nodo raíz **TestLevel** de la escena de prueba.
 - `maze_1.gd` → nodo raíz **Maze1** de `levels/maze_1.tscn`.
+- `level_1.gd` → nodo raíz **Level1** de `levels/level_1.tscn`.
 - `parkour_section.gd` → nodo raíz **ParkourA** o **ParkourB**.
 - `test_parkour_a.gd` → nodo raíz **TestParkourA** de la escena de prueba.
 - `test_maze_2.gd` → nodo raíz **TestMaze2** de la escena de prueba.
@@ -109,8 +113,8 @@ El origen de la sección es su marcador **Entry**, en el borde del Laberinto 1.
 - **Entrada oeste** en `(-4,5, 0,1, 0)`, abierta en el borde.
 - **Salida este** en `(22,5, 0,1, 12)`, abierta en el borde.
 - **Spawn local** en `(0, 0,1, 0)`; casilla E en `(21, 0,1, 12)`.
-- La sección está **0,7 m por debajo** de Parkour A; el desnivel se resuelve al
-  alinear los marcadores, no con coordenadas fijas.
+- Al alinear los marcadores, el suelo queda a la misma altura que la pasarela
+  de Parkour A (top 0,7 m); no hay escalón entre secciones.
 - **6 flechas** de suelo: inicio, cuatro giros y salida.
 - **Faro** sobre la casilla E.
 - **KillZone** de 48×2×30 m centrada en `(9, -3, 6)`.
@@ -143,6 +147,30 @@ El origen de la sección es su marcador **Entry**, en el borde del Laberinto 1.
   del alcance de 4,09 m; subidas máximas de 0,5 m.
 - Verificado con raycasts: B1 = 0,0 m; B2 = 0,5 m; B3 = 1,0 m; B4 = 1,5 m;
   Mirador = 1,5 m; rampa del foso a −1,8 m. **0 fallos**.
+
+## Nivel 1 ensamblado
+
+`levels/level_1.tscn` es la escena principal (**F5**). Instancia las cuatro
+secciones y las encadena **por sus marcadores**:
+
+```text
+Maze1.Exit ──► ParkourA.Entry
+ParkourA.Exit ──► Maze2.Entry
+Maze2.Exit ──► ParkourB.Entry
+```
+
+- `level_1.gd` alinea las secciones en tiempo de ejecución; **no hay coordenadas
+  fijas** entre ellas.
+- Se conserva **un solo Player** (el del Laberinto 1) y **un solo entorno/sol**
+  (los de las demás secciones se liberan).
+- La **meta** se coloca sobre el Exit de Parkour B, a ras del Mirador:
+  `(116, 2,2, 36)` en coordenadas de mundo.
+- Sin `level_2.tscn`, al tocar la meta muestra **“Nivel 2 próximamente”**.
+- Checkpoint inicial en el spawn del Laberinto 1, `(0, 0,1, 0)`.
+- El recorrido sube de 0 a 2,2 m sin escalones: Maze1 0,0 → Parkour A 0,0–0,7
+  → Maze2 0,7 → Parkour B 0,7–2,2.
+- Verificado: las tres uniones con distancia **0,0000 m**, 1 jugador, 1 entorno,
+  1 sol, 13 raycasts de suelo con **0 fallos** y mensaje de meta correcto.
 
 ## Recorrido de prueba
 
@@ -231,9 +259,12 @@ Todos los valores están exportados en el inspector de `Player`:
 - [ ] En `test_parkour_b`: cruzar los cinco saltos y activar CP2.
 - [ ] En `test_parkour_b`: caer al foso y subir por la rampa de recuperación.
 - [ ] En `test_parkour_b`: llegar al Mirador y comprobar el Exit.
+- [ ] En `level_1` (**F5**): recorrer Laberinto 1 → Parkour A → Laberinto 2 →
+      Parkour B y llegar al Mirador.
+- [ ] En `level_1`: caer antes y después de CP1/CP2 y comprobar el respawn.
+- [ ] En `level_1`: tocar la meta y leer “Nivel 2 próximamente”.
 
 ## Siguiente paso propuesto
 
-Fase 7: ensamblar `level_1` alineando los marcadores de las cuatro secciones y
-colocar la meta sobre el Exit de Parkour B. Si no existe `level_2.tscn`, la meta
-mostrará “Nivel 2 próximamente”.
+Fase 8: pruebas finales — recorrido completo en **F5**, respawns en cada tramo,
+meta y ajuste fino de dificultad. Después, pulido visual opcional.
