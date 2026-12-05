@@ -1,0 +1,23 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="PackedScene" path="res://prefabs/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://prefabs/world/platform.tscn" id="2_platform"]
+[ext_resource type="PackedScene" path="res://prefabs/world/floor_arrow.tscn" id="3_arrow"]
+[ext_resource type="PackedScene" path="res://levels/maze_2.tscn" id="4_maze"]
+[ext_resource type="Script" path="res://scripts/levels/test_maze_2.gd" id="5_test"]
+
+[node name="TestMaze2" type="Node3D"]
+script = ExtResource("5_test")
+
+[node name="Maze2" parent="." instance=ExtResource("4_maze")]
+
+[node name="StartLedge" parent="." instance=ExtResource("2_platform")]
+position = Vector3(-6.5, -1, 0)
+size = Vector3(4, 2, 3)
+
+[node name="StartArrow" parent="." instance=ExtResource("3_arrow")]
+position = Vector3(-5.5, 0.02, 0)
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector3(-6.5, 0.1, 0)
+rotation = Vector3(0, -1.5708, 0)
