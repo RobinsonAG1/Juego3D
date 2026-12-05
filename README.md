@@ -1,6 +1,6 @@
 # Laberinto 3D — Nivel 1 (greybox)
 
-Estado: Fases 1–7 completadas (diseño, prefabs, Laberinto 1, Parkour A, Laberinto 2, Parkour B y ensamblado final).
+Estado: Fases 1–8 completadas (diseño, prefabs, secciones, ensamblado y pruebas finales).
 Probado con **Godot 4.7.2** (debería abrir en cualquier Godot 4.x reciente).
 
 ## Cómo probar
@@ -125,7 +125,8 @@ El origen de la sección es su marcador **Entry**, en el borde del Laberinto 1.
 ## Parkour B — Ascenso al Mirador
 
 - **Entry** local en `(0, 0,1, 0)`: coincide con el Exit del Laberinto 2.
-- **CP2** al inicio, en `(0, 0, 0)`, sobre el suelo de entrada.
+- **CP2** al inicio, 0,6 m dentro del suelo de entrada, en `(-0,6, 0, 0)`.
+  Así el respawn nunca queda al borde del primer hueco.
 - Plataformas: **B1** top 0,0; **B2** top 0,5; **B3** top 1,0; **B4** top 1,5;
   **Mirador** top 1,5 (5×5 m).
 - Saltos: 1,5 / 2,5 / 2,5 / 2,0 / 2,5 m, con subidas de 0 / 0,5 / 0,5 / 0,5 / 0 m.
@@ -163,6 +164,9 @@ Maze2.Exit ──► ParkourB.Entry
   fijas** entre ellas.
 - Se conserva **un solo Player** (el del Laberinto 1) y **un solo entorno/sol**
   (los de las demás secciones se liberan).
+- Las **KillZone locales se sustituyen por una sola global** de 140×2×60 m en
+  `(58, -4, 18)`, con la cara superior en **−3 m**. Queda por debajo del foso
+  recuperable (top −2 m), así que caer al foso no provoca respawn.
 - La **meta** se coloca sobre el Exit de Parkour B, a ras del Mirador:
   `(116, 2,2, 36)` en coordenadas de mundo.
 - Sin `level_2.tscn`, al tocar la meta muestra **“Nivel 2 próximamente”**.
@@ -170,7 +174,18 @@ Maze2.Exit ──► ParkourB.Entry
 - El recorrido sube de 0 a 2,2 m sin escalones: Maze1 0,0 → Parkour A 0,0–0,7
   → Maze2 0,7 → Parkour B 0,7–2,2.
 - Verificado: las tres uniones con distancia **0,0000 m**, 1 jugador, 1 entorno,
-  1 sol, 13 raycasts de suelo con **0 fallos** y mensaje de meta correcto.
+  1 sol y 13 raycasts de suelo con **0 fallos**.
+
+## Pruebas finales (Fase 8)
+
+- **Foso recuperable:** el jugador se queda en el foso a −2 m; ninguna KillZone
+  lo devuelve al checkpoint antes de tiempo.
+- **Caída antes de CP1:** respawn en el spawn del Laberinto 1.
+- **CP1:** al pisar P3, el checkpoint pasa a `(54,5, 1, 0, 24)`.
+- **CP2:** al entrar en Parkour B, el checkpoint pasa a `(88,4, 0,7, 36)`.
+- **Caída después de CP2:** respawn en CP2, sin repetir el Laberinto 2.
+- **Meta:** con `level_2.tscn` ausente, muestra “Nivel 2 próximamente”.
+- Resultado global de la prueba automática: **0 fallos**.
 
 ## Recorrido de prueba
 
@@ -261,10 +276,12 @@ Todos los valores están exportados en el inspector de `Player`:
 - [ ] En `test_parkour_b`: llegar al Mirador y comprobar el Exit.
 - [ ] En `level_1` (**F5**): recorrer Laberinto 1 → Parkour A → Laberinto 2 →
       Parkour B y llegar al Mirador.
+- [ ] En `level_1`: caer al foso y comprobar que **no** hay respawn; subir por la rampa.
 - [ ] En `level_1`: caer antes y después de CP1/CP2 y comprobar el respawn.
 - [ ] En `level_1`: tocar la meta y leer “Nivel 2 próximamente”.
 
 ## Siguiente paso propuesto
 
-Fase 8: pruebas finales — recorrido completo en **F5**, respawns en cada tramo,
-meta y ajuste fino de dificultad. Después, pulido visual opcional.
+El Nivel 1 queda cerrado en greybox. Falta la **prueba manual en F5** siguiendo el
+checklist y, si se quiere, el pulido visual (materiales, iluminación, sonido) o
+empezar el Nivel 2.
