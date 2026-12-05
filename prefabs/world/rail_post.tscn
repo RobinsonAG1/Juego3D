@@ -1,0 +1,14 @@
+[gd_scene load_steps=3 format=3]
+
+[ext_resource type="Material" path="res://assets/materials/mat_edge_violet.tres" id="1_material"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_post"]
+size = Vector3(0.08, 1, 0.08)
+
+[node name="RailPost" type="Node3D"]
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.5, 0)
+mesh = SubResource("BoxMesh_post")
+material_override = ExtResource("1_material")
+cast_shadow = 0

@@ -1,0 +1,27 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/platform.gd" id="1_platform"]
+[ext_resource type="Material" path="res://assets/materials/mat_sandstone.tres" id="2_material"]
+[ext_resource type="Material" path="res://assets/materials/mat_edge_orange.tres" id="3_edge"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_default"]
+size = Vector3(3, 0.5, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape_default"]
+size = Vector3(3, 0.5, 3)
+
+[node name="PlatformL2" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_platform")
+size = Vector3(3, 0.5, 3)
+surface_material = ExtResource("2_material")
+edge_material = ExtResource("3_edge")
+edge_width = 0.08
+
+[node name="Mesh" type="MeshInstance3D" parent="."]
+mesh = SubResource("BoxMesh_default")
+material_override = ExtResource("2_material")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape_default")
