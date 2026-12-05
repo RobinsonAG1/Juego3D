@@ -58,7 +58,7 @@ ramp_table = Array[Dictionary]([{
 }])
 checkpoint_table = Array[Dictionary]([{
 "name": "CP2",
-"position": Vector3(0, 0, 0)
+"position": Vector3(-0.6, 0, 0)
 }])
 jump_table = Array[Dictionary]([{
 "name": "Entry a B1",
