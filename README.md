@@ -1,12 +1,12 @@
 # Laberinto 3D — Nivel 1 (greybox)
 
-Estado: Fase 1 (diseño) y Fase 2 (prefabs y GameManager) completadas.
+Estado: Fase 1 (diseño), Fase 2 (prefabs y GameManager) y Fase 3 (Laberinto 1) completadas.
 Probado con **Godot 4.7.2** (debería abrir en cualquier Godot 4.x reciente).
 
 ## Cómo probar
 
 1. Abre `project.godot` con Godot 4.
-2. Pulsa **F5** (o F6 con `levels/test_level.tscn` abierta).
+2. Pulsa **F5** (escena de prueba) o **F6** con `levels/maze_1.tscn` abierta.
 
 ## Controles
 
@@ -45,6 +45,7 @@ scripts/
   camera/third_person_camera.gd
   world/                   # Scripts de los prefabs
   levels/test_level.gd     # Red de seguridad temporal
+  levels/maze_1.gd         # Ensamblado del Laberinto 1
 ```
 
 Dónde va cada script:
@@ -52,6 +53,19 @@ Dónde va cada script:
 - `player.gd` → nodo raíz **Player** (`CharacterBody3D`) del prefab.
 - `third_person_camera.gd` → nodo **CameraPivot** dentro del prefab.
 - `test_level.gd` → nodo raíz **TestLevel** de la escena de prueba.
+- `maze_1.gd` → nodo raíz **Maze1** de `levels/maze_1.tscn`.
+
+## Laberinto 1 — El Patio de Piedra
+
+- Mapa de **15×11 casillas** de 3 m: **45×33 m**, muros de 2,5 m.
+- **Spawn** en la casilla S: `(0, 0,1, 0)`.
+- **Salida** en el borde este: `(40,5, 0,1, 24)`. El muro de esa fila está abierto.
+- Marcadores estáticos **Entry** (inicio) y **Exit** (borde real de salida).
+- **6 flechas** de suelo en el inicio, las bifurcaciones y los giros principales.
+- **Faro** sobre la casilla E, visible por encima de los muros.
+- **KillZone** de 64×2×48 m centrada en `(18, -3, 12)`.
+- El spawn se registra como **checkpoint inicial**; al caer se reaparece ahí.
+- Verificado: 37 bloques de muro, 70 celdas libres y ruta más corta de 29 pasos.
 
 ## Recorrido de prueba
 
@@ -107,8 +121,8 @@ como máximo (61 % del alcance) y subidas de 0,5 m.
   sin regalar saltos: nunca permiten un doble salto.
 - **En el aire se conserva el impulso al soltar el stick.** Clave para que un
   salto largo con carrera no se frene a mitad de vuelo.
-- **La red de seguridad de la escena de prueba no es el respawn final.** El
-  respawn real (fundido, checkpoints, KillZone) va en el Paso 2 con GameManager.
+- **El respawn real ya está en `GameManager`:** fundido de 0,3 s, checkpoint
+  persistente y 1 s de invulnerabilidad tras reaparecer.
 
 ## Ajustes rápidos
 
@@ -130,8 +144,11 @@ Todos los valores están exportados en el inspector de `Player`:
 - [ ] Pulsar salto justo antes de aterrizar: debe saltar solo (buffer).
 - [ ] Cruzar el hueco de 3,2 m con carrera.
 - [ ] Esc libera el ratón; clic lo recaptura.
+- [ ] En `maze_1`: salir del spawn, seguir las flechas y llegar al faro.
+- [ ] En `maze_1`: caer por el borde este y comprobar el fundido y el respawn.
 
 ## Siguiente paso propuesto
 
-Fase 3: ensamblar `levels/maze_1.tscn` con su marcador de entrada, el spawn
-inicial, la KillZone y la salida, usando los prefabs de `prefabs/world/`.
+Fase 4: construir `parkour_a` (rampa del foso, P1–P3 y pasarela), con su
+marcador Entry coincidiendo con el Exit del Laberinto 1 y validación automática
+de saltos.
