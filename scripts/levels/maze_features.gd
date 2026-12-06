@@ -6,6 +6,9 @@ extends Node3D
 ## El nodo hijo "Maze" debe tener un MazeGenerator. Este script le pasa el mapa
 ## y las medidas, lo reconstruye y después lee los símbolos especiales:
 ##   L = palanca    D = rastrillo (se enlaza con todas las palancas del mapa)
+##   = = muro bajo (Nivel 4 en adelante): bloque de una casilla y
+##       "low_wall_height" de alto que se puede saltar. Para el generador es
+##       una celda libre; este script levanta el bloque encima del suelo.
 ##
 ## Guías en dos fases: las de la fase 1 (cristal cian) llevan a la palanca y se
 ## apagan al activarla; las de la fase 2 (doradas) se encienden entonces y
@@ -23,6 +26,7 @@ const ARROW_SCENE: PackedScene = preload("res://prefabs/world/floor_arrow.tscn")
 const BEACON_SCENE: PackedScene = preload("res://prefabs/world/beacon.tscn")
 const ARROW_Y: float = 0.02
 const GUIDE_LIGHT_Y: float = 2.0
+const LOW_WALL_SYMBOL: String = "="
 
 @export_multiline var maze_text: String = Level3Data.MAZE_1_MAP
 ## Guías: {"cell": Vector2i, "direction": "EAST"|..., "phase": 1|2}.
@@ -32,12 +36,16 @@ const GUIDE_LIGHT_Y: float = 2.0
 @export var cell_size: float = Level3Data.CELL_SIZE
 @export var wall_height: float = Level3Data.WALL_HEIGHT
 @export var floor_thickness: float = Level3Data.FLOOR_THICKNESS
+## Altura de los muros bajos "=". 0,8 m se sube saltando desde parado.
+@export var low_wall_height: float = 0.8
 
 @export_group("Materiales")
 @export var wall_material: Material = preload("res://assets/materials/mat_rock_dark.tres")
 @export var floor_material: Material = preload("res://assets/materials/mat_floor_dark.tres")
 @export var phase_1_material: Material = preload("res://assets/materials/mat_crystal.tres")
 @export var phase_2_material: Material = preload("res://assets/materials/mat_goal.tres")
+## Material de los muros bajos. Si está vacío se usa el de los muros.
+@export var low_wall_material: Material
 
 @export_group("Luces de guía")
 @export var phase_1_light_color: Color = Color(0.35, 0.85, 1.0)
@@ -96,6 +104,17 @@ func get_levers() -> Array[Lever]:
 	return result
 
 
+## Bloques de muro bajo generados para los símbolos "=".
+func get_low_walls() -> Array[StaticBody3D]:
+	var result: Array[StaticBody3D] = []
+	var parent: Node = get_node_or_null(FEATURES_ROOT + "/LowWalls")
+	if parent != null:
+		for child: Node in parent.get_children():
+			if child is StaticBody3D:
+				result.append(child as StaticBody3D)
+	return result
+
+
 func get_gates() -> Array[Gate]:
 	var result: Array[Gate] = []
 	var parent: Node = get_node_or_null(FEATURES_ROOT + "/Gates")
@@ -131,9 +150,13 @@ func _build_features() -> void:
 	var root := _add_group(self, FEATURES_ROOT)
 	var levers_root := _add_group(root, "Levers")
 	var gates_root := _add_group(root, "Gates")
+	var low_walls_root := _add_group(root, "LowWalls")
 	var guides_root := _add_group(root, "Guides")
 	var phase_1 := _add_group(guides_root, "Phase1")
 	var phase_2 := _add_group(guides_root, "Phase2")
+
+	for cell: Vector2i in Level3Data.find_all(rows, LOW_WALL_SYMBOL):
+		_add_low_wall(low_walls_root, cell)
 
 	var gates: Array[Gate] = []
 	for cell: Vector2i in Level3Data.find_all(rows, Level3Data.GATE_SYMBOL):
@@ -164,6 +187,36 @@ func _build_features() -> void:
 
 	_unlocked = lever_cells.is_empty()
 	_apply_phase()
+
+
+## Bloque de seto bajo que ocupa toda la casilla, apoyado en el suelo.
+func _add_low_wall(parent: Node3D, cell: Vector2i) -> void:
+	var box_size := Vector3(cell_size, low_wall_height, cell_size)
+	var body := StaticBody3D.new()
+	body.name = "LowWall_%d_%d" % [cell.x, cell.y]
+	body.position = cell_to_local(cell) + Vector3(0.0, low_wall_height * 0.5, 0.0)
+	body.collision_layer = 1
+	body.collision_mask = 0
+	body.set_meta("cell", cell)
+	parent.add_child(body)
+	_set_owner(body)
+
+	var mesh_instance := MeshInstance3D.new()
+	mesh_instance.name = "Mesh"
+	var box_mesh := BoxMesh.new()
+	box_mesh.size = box_size
+	mesh_instance.mesh = box_mesh
+	mesh_instance.material_override = low_wall_material if low_wall_material != null else wall_material
+	body.add_child(mesh_instance)
+	_set_owner(mesh_instance)
+
+	var collision := CollisionShape3D.new()
+	collision.name = "Collision"
+	var box_shape := BoxShape3D.new()
+	box_shape.size = box_size
+	collision.shape = box_shape
+	body.add_child(collision)
+	_set_owner(collision)
 
 
 func _add_guide(parent: Node3D, data: Dictionary, phase: int) -> void:

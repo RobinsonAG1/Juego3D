@@ -73,6 +73,9 @@ Laberinto 1 ──► Parkour A ──► CP1 ──► Laberinto 2 ──► Pa
 | W2 | (5, 8) | (12, 0, 21) | Filas 7 y 9 | 4 pasos |
 | W3 | (14, 11) | (39, 0, 30) | Pasillo final hacia la E | 4 pasos |
 
+- El ahorro es acumulado siguiendo el recorrido experto W1 → W2 → W3
+  (39 → 35 → 31 → 27). W2 por sí solo no acorta: está en la ruta que abre W1
+  (comprobado en la Fase 3).
 - Salida `E` / Exit: (18, 11) → `(51, 0,1, 30)`.
 - Guías (recorrido andando): (1,1) ESTE · (5,11) ESTE · (17,9) SUR ·
   (17,11) ESTE. Los atajos no llevan flecha: son un premio por observar.
