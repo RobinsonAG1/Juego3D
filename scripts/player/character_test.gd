@@ -7,6 +7,7 @@ extends Node3D
 ## frontal y la trasera.
 ##   1 reposo · 2 correr (otra vez: andar) · 3 saltar · 4 caer · 5 aterrizar
 ##   6 checkpoint · 7 victoria · 8 fantasma (alterna) · 9 giro de doble salto
+##   0 cambia de variante de color · O pone o quita el contorno
 ##
 ## La escena simula la velocidad que daría el jugador y se la pasa al modelo
 ## con update_visual(), igual que hará player.gd.
@@ -23,6 +24,11 @@ const WALK_SPEED: float = 4.0
 const JUMP_VELOCITY: float = 7.5
 const GRAVITY: float = 22.0
 const FALL_HEIGHT: float = 1.2
+const SKINS: Array[String] = [
+	"res://assets/player/skins/explorador_clasico.tres",
+	"res://assets/player/skins/explorador_selva.tres",
+	"res://assets/player/skins/explorador_polar.tres",
+]
 const BACKDROPS: Array[String] = [
 	"res://assets/materials/mat_stone_white.tres",
 	"res://assets/materials/mat_sandstone.tres",
@@ -42,6 +48,7 @@ var mode: StringName = &"idle"
 var speed: float = 0.0
 var vertical_speed: float = 0.0
 var shot_wait: float = 0.0
+var skin_index: int = 0
 
 
 func _ready() -> void:
@@ -72,6 +79,10 @@ func _ready() -> void:
 			camera.fov = float(argument.trim_prefix("--fov="))
 		elif argument.begins_with("--state="):
 			press(int(argument.trim_prefix("--state=")))
+		elif argument.begins_with("--skin="):
+			set_skin(int(argument.trim_prefix("--skin=")))
+		elif argument == "--outline":
+			model.set_outline(true)
 		elif argument.begins_with("--wait="):
 			shot_wait = float(argument.trim_prefix("--wait="))
 		elif argument.begins_with("--shot="):
@@ -103,9 +114,17 @@ func _simulate(delta: float) -> void:
 	model.update_visual(delta, speed, vertical_speed, on_floor)
 
 
-## Teclas 1 a 9.
+## Elige una variante de color por su posición en SKINS.
+func set_skin(index: int) -> void:
+	skin_index = posmod(index, SKINS.size())
+	model.set_palette(load(SKINS[skin_index]) as ExplorerPalette)
+
+
+## Teclas 0 a 9.
 func press(key: int) -> void:
 	match key:
+		0:
+			set_skin(skin_index + 1)
 		1:
 			_set_mode(&"idle", 0.0, 0.0, 0.0)
 		2:
@@ -153,7 +172,9 @@ func _unhandled_key_input(event: InputEvent) -> void:
 		return
 	if event.keycode == KEY_F:
 		yaw = PI if is_zero_approx(wrapf(yaw, -PI, PI)) else 0.0
-	elif event.keycode >= KEY_1 and event.keycode <= KEY_9:
+	elif event.keycode == KEY_O:
+		model.set_outline(not model.outline_enabled)
+	elif event.keycode >= KEY_0 and event.keycode <= KEY_9:
 		press(event.keycode - KEY_0)
 
 

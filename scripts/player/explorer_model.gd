@@ -29,12 +29,35 @@ const HEAD_BASE_WIDTH: float = 0.165
 const ARM_REST: float = 0.052
 ## Separación de cada pierna respecto al eje del cuerpo.
 const LEG_SPREAD: float = 0.095
+## Contorno por casco invertido: dibuja las caras traseras de la malla,
+## engordada a lo largo de la normal suavizada que va en el color del vértice.
+const OUTLINE_SHADER: String = """
+shader_type spatial;
+render_mode unshaded, cull_front;
+uniform vec4 outline_color : source_color = vec4(0.1, 0.08, 0.06, 1.0);
+uniform float width = 0.012;
+void vertex() {
+	VERTEX += (COLOR.rgb * 2.0 - 1.0) * width;
+}
+void fragment() {
+	ALBEDO = outline_color.rgb;
+}
+"""
 const GENERATED: PackedStringArray = ["Body", "LegL", "LegR"]
 
 @export var rebuild_now: bool = false:
 	set(value):
 		if value:
 			rebuild()
+
+@export_group("Aspecto")
+## Variante de color. Si se asigna, sus colores sustituyen a los del grupo
+## Paleta cada vez que el modelo se reconstruye.
+@export var palette: ExplorerPalette
+## Contorno oscuro alrededor del personaje (casco invertido). No añade mallas.
+@export var outline_enabled: bool = false
+@export var outline_color: Color = Color("1A1410")
+@export_range(0.0, 0.05, 0.001) var outline_width: float = 0.012
 
 @export_group("Tamaño")
 ## Escala global: multiplica todas las medidas (1 = 1,8 m con sombrero).
@@ -99,6 +122,7 @@ var leg_l: Node3D
 var leg_r: Node3D
 
 var _materials: Dictionary = {}
+var _outline_material: ShaderMaterial
 var _built_hash: int = 0
 
 # Estado de la animación.
@@ -227,6 +251,19 @@ func play_double_jump() -> void:
 func set_ghost(value: bool) -> void:
 	_ghost = value
 	_apply_ghost()
+	_apply_outline()
+
+
+## Cambia de variante de color y reconstruye el modelo.
+func set_palette(new_palette: ExplorerPalette) -> void:
+	palette = new_palette
+	rebuild()
+
+
+## Activa o quita el contorno sin reconstruir el modelo.
+func set_outline(value: bool) -> void:
+	outline_enabled = value
+	_apply_outline()
 
 
 func is_ghost() -> bool:
@@ -372,6 +409,22 @@ func _apply_ghost() -> void:
 		material.albedo_color.a = alpha
 
 
+## Pone o quita la pasada de contorno en todos los materiales. Mientras el
+## modelo parpadea no se dibuja: un contorno opaco taparía la transparencia.
+func _apply_outline() -> void:
+	var active: bool = outline_enabled and not _ghost
+	if active:
+		if _outline_material == null:
+			var shader := Shader.new()
+			shader.code = OUTLINE_SHADER
+			_outline_material = ShaderMaterial.new()
+			_outline_material.shader = shader
+		_outline_material.set_shader_parameter("outline_color", outline_color)
+		_outline_material.set_shader_parameter("width", outline_width * model_scale)
+	for material: StandardMaterial3D in _materials.values():
+		material.next_pass = _outline_material if active else null
+
+
 ## Altura relativa durante el aterrizaje: baja a land_squash y rebota.
 func _land_curve() -> float:
 	if _land_clock < 0.0:
@@ -388,6 +441,8 @@ func rebuild() -> void:
 			remove_child(child)
 			child.queue_free()
 	_materials.clear()
+	if palette != null:
+		palette.apply_to(self)
 
 	_build_body()
 	_build_backpack()
@@ -400,6 +455,7 @@ func rebuild() -> void:
 	_apply_pose()
 	if _ghost:
 		_apply_ghost()
+	_apply_outline()
 
 
 func _build_body() -> void:
@@ -588,10 +644,24 @@ func _piece(parent: Node3D, node_name: String, color: Color,
 		var normal: Vector3 = (c - a).cross(b - a).normalized()
 		vertices.append_array([a, b, c])
 		normals.append_array([normal, normal, normal])
+
+	# Normal suavizada de cada vértice (media de las caras que lo comparten),
+	# guardada en el color: la usa el contorno para engordar sin abrir grietas.
+	var sums: Dictionary = {}
+	for index: int in vertices.size():
+		var key := Vector3i((vertices[index] * 10000.0).round())
+		sums[key] = sums.get(key, Vector3.ZERO) + normals[index]
+	var colors := PackedColorArray()
+	for index: int in vertices.size():
+		var smooth: Vector3 = sums[Vector3i((vertices[index] * 10000.0).round())]
+		smooth = smooth.normalized() if smooth.length_squared() > 1e-8 else normals[index]
+		colors.append(Color(smooth.x * 0.5 + 0.5, smooth.y * 0.5 + 0.5, smooth.z * 0.5 + 0.5))
+
 	var arrays: Array = []
 	arrays.resize(Mesh.ARRAY_MAX)
 	arrays[Mesh.ARRAY_VERTEX] = vertices
 	arrays[Mesh.ARRAY_NORMAL] = normals
+	arrays[Mesh.ARRAY_COLOR] = colors
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arrays)
 
@@ -690,4 +760,5 @@ func _config_hash() -> int:
 	return hash([model_scale, leg_length, torso_height, shoulder_width, arm_length, head_width,
 		hat_brim_radius, hat_crown_height, hat_tilt_degrees, backpack_size, hat_color, band_color,
 		jacket_color, shirt_color, pants_color, boots_color, backpack_color, buckle_color,
-		skin_color, hair_color, eye_color, roughness])
+		skin_color, hair_color, eye_color, roughness, outline_enabled, outline_color,
+		outline_width, palette.get_colors() if palette != null else []])
