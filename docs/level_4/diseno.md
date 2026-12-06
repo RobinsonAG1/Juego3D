@@ -245,13 +245,16 @@ Parkour B 4,5 → 7,5 → 8 → 10 → 13 → **13,5**.
 
 ## 9. Criterios de aceptación
 
-- [ ] Saltos normales ≤ 49 % del alcance en llano y subidas ≤ 0,6 m.
-- [ ] Cada trampolín deja al jugador sobre su plataforma corriendo y andando;
+*Comprobados en la Fase 8 sobre el nivel ensamblado
+([fase_8_checklist.md](fase_8_checklist.md)).*
+
+- [x] Saltos normales ≤ 49 % del alcance en llano y subidas ≤ 0,6 m.
+- [x] Cada trampolín deja al jugador sobre su plataforma corriendo y andando;
       desde parado vuelve a caer en el trampolín y se relanza.
-- [ ] Ningún salto pulsado tras el lanzamiento recorta la altura.
-- [ ] Los elevadores se toman y se dejan en pausa; nunca hay que esperar sobre
+- [x] Ningún salto pulsado tras el lanzamiento recorta la altura.
+- [x] Los elevadores se toman y se dejan en pausa; nunca hay que esperar sobre
       una plataforma móvil o frágil.
-- [ ] Los laberintos se resuelven sin saltar muros bajos; saltándolos el
+- [x] Los laberintos se resuelven sin saltar muros bajos; saltándolos el
       recorrido baja de 117 a 81 m y de 111 a 63 m.
-- [ ] Caer en Parkour A no penaliza; en Parkour B reaparece en CP2/CP3.
-- [ ] La meta del Nivel 3 carga el Nivel 4.
+- [x] Caer en Parkour A no penaliza; en Parkour B reaparece en CP2/CP3.
+- [x] La meta del Nivel 3 carga el Nivel 4.
