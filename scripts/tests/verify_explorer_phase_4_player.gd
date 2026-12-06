@@ -205,11 +205,13 @@ func _test_ghost() -> void:
 	var material := (_model.get_node("Body/Jacket") as MeshInstance3D).material_override as StandardMaterial3D
 	_check("Parpadeo semitransparente", material.albedo_color.a < 0.99)
 	_check("Reaparece en el checkpoint", _player.global_position.distance_to(GameManager.checkpoint_transform.origin) < 0.2)
-	# La invulnerabilidad se mide en tiempo real: se espera a que acabe.
+	# La invulnerabilidad dura 1 s de juego: 60 pasos de física.
 	var guard: int = 0
-	while GameManager.is_invulnerable() and guard < 400000:
+	while GameManager.is_invulnerable() and guard < 600:
 		await get_tree().physics_frame
 		guard += 1
+	_check("La invulnerabilidad dura 1 s de juego (%d pasos más los 2 ya dados)" % guard,
+		guard >= 55 and guard <= 60)
 	await _physics(2)
 	_check("Al acabar la invulnerabilidad deja de parpadear",
 		not _model.is_ghost() and is_equal_approx(material.albedo_color.a, 1.0))

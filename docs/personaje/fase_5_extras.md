@@ -116,7 +116,12 @@ de invulnerabilidad sobre los pinchos: mide 1 s de tiempo real contra una
 fase de pinchos de 0,7 s de tiempo de juego, y en headless el juego corre
 mucho más rápido que el reloj, de modo que depende de la carga de la
 máquina. Es una fragilidad de esa prueba, no confirmada como causa, y no
-afecta a la partida. Queda pendiente hacerla independiente del reloj real.
+afecta a la partida.
+
+**Arreglo posterior (mismo día).** El `GameManager` ya no mide la
+invulnerabilidad con el reloj del sistema, sino en pasos de juego: 1 s son
+60 pasos de física, a cualquier velocidad. La regresión completa pasó
+después con 0 fallos en las 33 verificaciones.
 
 Capturas: [Clásico](img/variante_clasico.png), [Selva](img/variante_selva.png),
 [Polar](img/variante_polar.png) y [contorno](img/contorno.png).

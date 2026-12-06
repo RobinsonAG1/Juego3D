@@ -92,9 +92,10 @@ Detalles de la prueba:
   temporizador (3 s), la prueba las hace temblar justo antes de cada golpe:
   en el respawn siguen rotas y solo el respawn puede devolverlas.
 - La prueba de invulnerabilidad adelanta el reloj de X2 al principio de su
-  fase en alto. La invulnerabilidad se mide en tiempo real: con
-  `--fixed-fps 60` caben muchos más pasos de física que a velocidad real
-  (30 con los pinchos de 0,7 s).
+  fase en alto. Cuando se escribió, la invulnerabilidad se medía en
+  tiempo real y con `--fixed-fps 60` cabían muchos más pasos de física que
+  a velocidad real. Desde el 2026-12-06 se cuenta en pasos de juego (60
+  pasos), igual a cualquier velocidad.
 - Al salir, Godot avisa de recursos en uso. Es el aviso conocido de fases
   anteriores: solo aparece en las pruebas headless y no afecta al juego.
 

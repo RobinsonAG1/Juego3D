@@ -166,9 +166,10 @@ real (69 s reales).
 
 ### Detalles de la prueba
 
-- La invulnerabilidad del GameManager se mide en **tiempo real** (milisegundos
-  del sistema). Con `--fixed-fps 60` los pasos van más rápido que el reloj, así
-  que la prueba espera mirando el reloj real antes de cada golpe.
+- La invulnerabilidad del GameManager se medía en **tiempo real**
+  (milisegundos del sistema) cuando se escribió esta fase. Desde el
+  2026-12-06 se cuenta en pasos de juego (1 s = 60 pasos de física); la
+  prueba sigue esperando a que acabe antes de cada golpe.
 - En headless las partículas de un disparo se apagan enseguida: la prueba
   mira si se lanzaron en el instante en que se toca la meta.
 - Para que la vuelta al Nivel 1 no destruya la prueba, un nodo vacío hace de

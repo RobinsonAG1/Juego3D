@@ -1104,7 +1104,8 @@ func _release_all() -> void:
 		Input.action_release(action)
 
 
-## La invulnerabilidad tras un respawn se mide en tiempo real.
+## La invulnerabilidad dura 1 s de juego (60 pasos de física): se espera a
+## que acabe. El tope en reloj real es solo una salvaguarda.
 func _wait_vulnerable() -> void:
 	var deadline: int = Time.get_ticks_msec() + 3000
 	while GameManager.is_invulnerable() and Time.get_ticks_msec() < deadline:

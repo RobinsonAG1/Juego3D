@@ -1239,8 +1239,8 @@ func _release_all() -> void:
 		Input.action_release(action)
 
 
-## La invulnerabilidad se mide en tiempo real: con --fixed-fps los pasos de
-## física van más rápido, así que se espera a que acabe en lugar de contarlos.
+## La invulnerabilidad dura 1 s de juego (60 pasos de física): se espera a
+## que acabe.
 func _wait_vulnerable() -> void:
 	while GameManager.is_invulnerable():
 		await get_tree().physics_frame

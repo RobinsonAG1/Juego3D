@@ -58,7 +58,7 @@ Player (CharacterBody3D)
 
 ## 4. Pruebas
 
-`levels/_verify_explorer_phase_4.tscn`: **48 comprobaciones, 0 fallos**,
+`levels/_verify_explorer_phase_4.tscn`: **49 comprobaciones, 0 fallos**,
 igual con `--fixed-fps 60` que a velocidad real. Usa un Player real movido
 con `Input`.
 
@@ -72,7 +72,7 @@ con `Input`.
   aterriza; estirar y aplastar no toca la colisión.
 - **Checkpoint:** saltito de 0,3 m solo visual (el jugador no se mueve ni
   deja el suelo); un jugador recién aparecido lo ignora.
-- **Invulnerabilidad:** tras reaparecer parpadea y deja de hacerlo al acabar.
+- **Invulnerabilidad:** tras reaparecer parpadea durante 1 s de juego (60 pasos) y deja de hacerlo al acabar.
 - **Meta final:** al tocarla celebra con los brazos arriba durante los 6 s de
   espera y vuelve al reposo.
 

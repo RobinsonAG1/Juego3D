@@ -17,7 +17,10 @@ var checkpoint_transform: Transform3D = Transform3D.IDENTITY
 var has_checkpoint: bool = false
 
 var _respawning: bool = false
-var _invulnerable_until_msec: int = 0
+## Paso de física en el que termina la invulnerabilidad. Se cuenta en pasos
+## de juego y no en reloj real: así dura lo mismo aunque el juego vaya lento
+## o rápido, y las pruebas automáticas son repetibles.
+var _invulnerable_until_frame: int = 0
 var _changing_level: bool = false
 
 var _fade_rect: ColorRect
@@ -76,7 +79,7 @@ func set_initial_checkpoint(world_transform: Transform3D) -> void:
 
 
 func is_invulnerable() -> bool:
-	return Time.get_ticks_msec() < _invulnerable_until_msec
+	return Engine.get_physics_frames() < _invulnerable_until_frame
 
 
 ## Punto de entrada para KillZone y cualquier peligro de caída.
@@ -118,7 +121,7 @@ func _start_respawn() -> void:
 
 	await _fade_to(0.0, FADE_DURATION)
 
-	_invulnerable_until_msec = Time.get_ticks_msec() + int(INVULNERABILITY_TIME * 1000.0)
+	_invulnerable_until_frame = Engine.get_physics_frames() 		+ roundi(INVULNERABILITY_TIME * Engine.physics_ticks_per_second)
 	_respawning = false
 	respawn_finished.emit()
 
@@ -164,7 +167,7 @@ func finish_level(next_scene: String, message: String = "Nivel 2 próximamente")
 
 	current_level_path = next_scene
 	has_checkpoint = false
-	_invulnerable_until_msec = 0
+	_invulnerable_until_frame = 0
 
 	var error: Error = get_tree().change_scene_to_file(next_scene)
 	if error != OK:

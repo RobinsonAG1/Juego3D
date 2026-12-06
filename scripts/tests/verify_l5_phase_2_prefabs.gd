@@ -568,9 +568,8 @@ func _wait_respawn(max_seconds: float = 5.0) -> bool:
 	return finished[0]
 
 
-## La invulnerabilidad se mide en tiempo real (milisegundos del sistema).
-## Con --fixed-fps los pasos van más rápido que el reloj, así que se espera
-## comprobando el reloj real, con un tope de 3 s reales.
+## La invulnerabilidad dura 1 s de juego (60 pasos de física): se espera a
+## que acabe. El tope en reloj real es solo una salvaguarda.
 func _wait_vulnerable() -> void:
 	var deadline: int = Time.get_ticks_msec() + 3000
 	while GameManager.is_invulnerable() and Time.get_ticks_msec() < deadline:
