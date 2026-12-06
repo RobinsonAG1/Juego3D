@@ -1,0 +1,54 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level_3.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://levels/level_3/maze_1.tscn" id="2_maze1"]
+[ext_resource type="PackedScene" path="res://levels/level_3/parkour_a.tscn" id="3_parkour_a"]
+[ext_resource type="PackedScene" path="res://levels/level_3/maze_2.tscn" id="4_maze2"]
+[ext_resource type="PackedScene" path="res://levels/level_3/parkour_b.tscn" id="5_parkour_b"]
+[ext_resource type="Script" path="res://scripts/levels/level_assembler.gd" id="6_assembler"]
+[ext_resource type="PackedScene" path="res://prefabs/player/player.tscn" id="7_player"]
+[ext_resource type="PackedScene" path="res://prefabs/world/kill_zone.tscn" id="8_killzone"]
+
+[sub_resource type="Environment" id="Environment_level3"]
+background_mode = 1
+background_color = Color(0.02, 0.03, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.25, 0.35, 0.6, 1)
+ambient_light_energy = 0.15
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.08, 0.14, 0.25, 1)
+fog_density = 0.02
+
+[node name="Level3" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="Maze1" parent="." instance=ExtResource("2_maze1")]
+
+[node name="ParkourA" parent="." instance=ExtResource("3_parkour_a")]
+
+[node name="Maze2" parent="." instance=ExtResource("4_maze2")]
+
+[node name="ParkourB" parent="." instance=ExtResource("5_parkour_b")]
+
+[node name="Assembler" type="Node3D" parent="."]
+script = ExtResource("6_assembler")
+sections = Array[NodePath]([NodePath("../Maze1"), NodePath("../ParkourA"), NodePath("../Maze2"), NodePath("../ParkourB")])
+offset = Vector3(1.5, 0, 0)
+
+[node name="Player" parent="." instance=ExtResource("7_player")]
+position = Vector3(0, 0.1, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_level3")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.959931, -0.610865, 0)
+light_color = Color(0.6, 0.7, 1, 1)
+light_energy = 0.25
+shadow_enabled = true
+
+[node name="KillZone" parent="." instance=ExtResource("8_killzone")]
+position = Vector3(0, -30, 0)
+size = Vector3(1, 2, 1)

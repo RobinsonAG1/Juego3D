@@ -35,7 +35,13 @@ func _apply_data() -> void:
 			jump_table = Level3Data.parkour_a_jumps()
 			goal_table = []
 		"parkour_b":
-			# Se completa en la Fase 6.
-			push_warning("Level3Section: el Parkour B aún no tiene datos.")
+			platform_table = Level3Data.parkour_b_platforms()
+			ramp_table = []
+			moving_platform_table = Level3Data.parkour_b_moving_platforms()
+			crumbling_table = Level3Data.parkour_b_crumbling()
+			checkpoint_table = Level3Data.parkour_b_checkpoints()
+			rail_table = Level3Data.parkour_b_rails()
+			jump_table = Level3Data.parkour_b_jumps()
+			goal_table = Level3Data.parkour_b_goals()
 		_:
 			push_warning("Level3Section: sección desconocida '%s'." % section_key)

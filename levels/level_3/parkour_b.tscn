@@ -1,0 +1,72 @@
+[gd_scene load_steps=10 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level_3_section.gd" id="1_section"]
+[ext_resource type="PackedScene" path="res://prefabs/world/platform_l2.tscn" id="2_platform_l2"]
+[ext_resource type="PackedScene" path="res://prefabs/world/checkpoint_l2.tscn" id="3_checkpoint_l2"]
+[ext_resource type="PackedScene" path="res://prefabs/world/level_goal_l3.tscn" id="4_goal_l3"]
+[ext_resource type="Material" path="res://assets/materials/mat_rock_dark.tres" id="5_rock"]
+[ext_resource type="PackedScene" path="res://prefabs/world/kill_zone.tscn" id="6_killzone"]
+[ext_resource type="PackedScene" path="res://prefabs/world/crumbling_platform.tscn" id="7_crumbling"]
+
+[sub_resource type="Environment" id="Environment_cave"]
+background_mode = 1
+background_color = Color(0.02, 0.03, 0.06, 1)
+ambient_light_source = 2
+ambient_light_color = Color(0.25, 0.35, 0.6, 1)
+ambient_light_energy = 0.15
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.08, 0.14, 0.25, 1)
+fog_density = 0.02
+
+[node name="ParkourB" type="Node3D"]
+script = ExtResource("1_section")
+section_key = "parkour_b"
+platform_scene = ExtResource("2_platform_l2")
+checkpoint_scene = ExtResource("3_checkpoint_l2")
+goal_scene = ExtResource("4_goal_l3")
+crumbling_platform_scene = ExtResource("7_crumbling")
+platform_material = ExtResource("5_rock")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_cave")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.959931, -0.610865, 0)
+light_color = Color(0.6, 0.7, 1, 1)
+light_energy = 0.25
+shadow_enabled = true
+
+[node name="Cristales" type="Node3D" parent="."]
+
+[node name="CristalCP2" type="OmniLight3D" parent="Cristales"]
+position = Vector3(2, 3, -2.5)
+light_color = Color(0.4, 0.85, 1, 1)
+omni_range = 8.0
+
+[node name="CristalC5" type="OmniLight3D" parent="Cristales"]
+position = Vector3(16.5, 3, -2.5)
+light_color = Color(0.4, 0.85, 1, 1)
+omni_range = 8.0
+
+[node name="CristalIsla" type="OmniLight3D" parent="Cristales"]
+position = Vector3(27.5, 4, -3)
+light_color = Color(0.4, 0.85, 1, 1)
+omni_range = 8.0
+
+[node name="CristalC6" type="OmniLight3D" parent="Cristales"]
+position = Vector3(44.5, 4, -2.5)
+light_color = Color(0.4, 0.85, 1, 1)
+omni_range = 8.0
+
+[node name="Entry" type="Marker3D" parent="."]
+position = Vector3(0, 0.1, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Exit" type="Marker3D" parent="."]
+position = Vector3(57, 1.1, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="KillZone" parent="." instance=ExtResource("6_killzone")]
+position = Vector3(28.5, -6, 0)
+size = Vector3(90, 2, 40)
