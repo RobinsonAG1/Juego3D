@@ -1,11 +1,12 @@
 extends Node3D
 ## Nivel 5 — Fase 5: verificación del Laberinto 2 «El Patio de los Pinchos».
 ##
-## Comprueba el mapa (andando cruza los dos pinchos; saltando W3 los evita),
-## las guías, la escena de prueba, la sección generada (pinchos desfasados,
-## CP3 en la entrada, muro bajo y remate dorado) y, con un Player real, el
-## muro bajo, CP3, el golpe de un pincho y los dos recorridos completos:
-## andando, cronometrando los pinchos, y saltando W3. Ejecutar en headless:
+## Comprueba el mapa (el único camino cruza los dos pinchos; el muro de (8,9)
+## cierra el atajo de W3, que solo lleva a un callejón), las guías, la escena
+## de prueba, la sección generada (pinchos rápidos y desfasados, CP3 en la
+## entrada, muro bajo y remate dorado) y, con un Player real, el muro bajo,
+## CP3, el golpe de un pincho, el recorrido completo cronometrando los pinchos
+## y el atajo cerrado. Ejecutar en headless:
 ##   godot --headless --fixed-fps 60 --path . res://levels/_verify_l5_phase_5.tscn --quit-after 30000
 
 const SECTION: String = "res://levels/level_5/maze_2.tscn"
@@ -18,13 +19,15 @@ const GOAL := Vector2i(14, 9)
 const ENTRY_CELL := Vector2i(0, 1)
 const ENTRY := Vector3(-3, 0.1, 0)
 const EXIT := Vector3(39, 0.1, 24)
+## Muro que cierra el atajo de W3 (ajuste tras la prueba manual).
+const SHORTCUT_WALL := Vector2i(8, 9)
 const LOW_WALLS: Dictionary = {
 	Vector2i(4, 7): Vector3(9, 0, 18),
 }
 ## Pinchos del diseño: celda → [posición local, desfase en segundos].
 const SPIKES: Dictionary = {
 	Vector2i(5, 5): [Vector3(12, 0, 12), 0.0],
-	Vector2i(11, 3): [Vector3(30, 0, 6), 1.3],
+	Vector2i(11, 3): [Vector3(30, 0, 6), 1.0],
 }
 const ACCELERATION: float = 20.0
 const RUN_SPEED: float = 6.0
@@ -77,28 +80,28 @@ func _test_map_data() -> void:
 	_check("Mapa: un muro bajo W3 en (4,7)", walls.size() == 1 and walls[0] == Vector2i(4, 7))
 
 	_check_int("Celdas libres (pinchos y muro bajo incluidos)",
-		Level5Data.walkable_cells(_rows, true, true).size(), 72)
+		Level5Data.walkable_cells(_rows, true, true).size(), 71)
 	_check_int("Bucles andando", Level5Data.count_loops(_rows, true, false), 0)
-	_check_int("Bucles saltando muros", Level5Data.count_loops(_rows, true, true), 1)
-	_check_int("Callejones (la entrada abierta no cuenta)", Level5Data.count_dead_ends(_rows), 4)
+	_check_int("Bucles saltando muros (el atajo está cerrado)", Level5Data.count_loops(_rows, true, true), 0)
+	_check_int("Callejones (la entrada abierta no cuenta)", Level5Data.count_dead_ends(_rows), 6)
 
 	var walk: Array[Vector2i] = Level5Data.route(_rows, false)
 	var jump: Array[Vector2i] = Level5Data.route(_rows, true)
 	_check_int("Recorrido andando (pasos)", walk.size() - 1, 33)
 	_check_float("Recorrido andando en metros", (walk.size() - 1) * Level5Data.CELL_SIZE, 99.0, 0.01)
-	_check_int("Recorrido saltando W3 (pasos)", jump.size() - 1, 21)
-	_check_float("Recorrido saltando en metros", (jump.size() - 1) * Level5Data.CELL_SIZE, 63.0, 0.01)
-	_check("El recorrido andando cruza los dos pinchos", walk.has(Vector2i(5, 5)) and walk.has(Vector2i(11, 3)))
-	_check("El recorrido saltando evita los dos pinchos", not jump.has(Vector2i(5, 5)) and not jump.has(Vector2i(11, 3)))
-	_check("El recorrido saltando pasa por W3", jump.has(Vector2i(4, 7)))
-	_check("El recorrido andando no necesita W3", not walk.has(Vector2i(4, 7)))
+	_check("El recorrido cruza los dos pinchos", walk.has(Vector2i(5, 5)) and walk.has(Vector2i(11, 3)))
+	_check("Saltando W3 no hay atajo: el recorrido más corto es el mismo", jump == walk)
+	_check("El recorrido no necesita W3", not walk.has(Vector2i(4, 7)))
+	_check("Muro en %s: cierra el atajo" % SHORTCUT_WALL, Level3Data.cell_char(_rows, SHORTCUT_WALL) == "#")
+	_check("Pasado W3 solo hay un callejón: desde (5,7) no se llega a la E sin volver a saltarlo",
+		Level5Data.find_path(_rows, Vector2i(5, 7), GOAL, true, false).is_empty())
 
-	# Con los pinchos como muro: andando no hay camino; saltando W3, sí.
+	# Con los pinchos como muro no hay camino, ni andando ni saltando W3.
 	var blocked := PackedStringArray()
 	for row: String in _rows:
 		blocked.append(row.replace(Level5Data.SPIKE_SYMBOL, "#"))
-	_check("Sin pisar pinchos ni saltar W3 la E es inalcanzable", Level5Data.route(blocked, false).is_empty())
-	_check("Sin pisar pinchos, saltando W3 se llega", not Level5Data.route(blocked, true).is_empty())
+	_check("Sin pisar pinchos la E es inalcanzable andando", Level5Data.route(blocked, false).is_empty())
+	_check("Sin pisar pinchos la E es inalcanzable aun saltando W3", Level5Data.route(blocked, true).is_empty())
 
 	for cell: Vector2i in SPIKES:
 		_check("Pinchos %s en un pasillo recto este-oeste" % cell,
@@ -287,9 +290,9 @@ func _check_spikes(section: Level5Maze) -> void:
 		var data: Array = SPIKES.get(cell, [Vector3.INF, -1.0])
 		_check_vector("Pinchos %s en su casilla, a ras de suelo" % cell, trap.position, data[0] as Vector3)
 		_check_float("Pinchos %s desfase" % cell, trap.time_offset, float(data[1]), 0.001)
-		_check("Pinchos %s con los tiempos de su escena (1,6 + 0,4 + 1,0 s)" % cell,
-			is_equal_approx(trap.down_time, 1.6) and is_equal_approx(trap.warning_time, 0.4)
-			and is_equal_approx(trap.up_time, 1.0))
+		_check("Pinchos %s con el ritmo del Nivel 5 (1,0 abajo + 0,3 de aviso + 0,7 arriba = 2,0 s)" % cell,
+			is_equal_approx(trap.down_time, 1.0) and is_equal_approx(trap.warning_time, 0.3)
+			and is_equal_approx(trap.up_time, 0.7) and is_equal_approx(trap.get_cycle_duration(), 2.0))
 		_check("Pinchos %s en el grupo de peligros" % cell, trap.is_in_group(Hazard.GROUP_NAME))
 		var at: Vector3 = section.to_global(data[0] as Vector3)
 		var hit: Dictionary = _ray(at + Vector3(0, 2, 0), at + Vector3(0, -1, 0))
@@ -298,7 +301,7 @@ func _check_spikes(section: Level5Maze) -> void:
 	if traps.size() == 2:
 		var x1: SpikeTrap = _trap_at(traps, Vector2i(5, 5))
 		var x2: SpikeTrap = _trap_at(traps, Vector2i(11, 3))
-		_check_float("Relojes: X2 va 1,3 s por delante de X1", x2.get_time() - x1.get_time(), 1.3, 0.001)
+		_check_float("Relojes: X2 va 1,0 s (medio ciclo) por delante de X1", x2.get_time() - x1.get_time(), 1.0, 0.001)
 		var both_up: int = 0
 		for i: int in 300:
 			var elapsed: float = i * 0.01
@@ -353,11 +356,13 @@ func _check_floor() -> void:
 	_check_int("Suelo a Y = 0 en todas las celdas libres (pinchos incluidos)", misses, 0)
 
 
-## Cápsula a ras de suelo: el recorrido andando está libre (los pinchos no son
-## sólidos); el corto solo choca al entrar en W3.
+## Cápsula a ras de suelo: el recorrido está libre (los pinchos no son
+## sólidos) y el muro de (8,9) corta el paso tras W3.
 func _check_sweeps(section: Level5Maze) -> void:
 	await get_tree().physics_frame
-	for jump_walls: bool in [false, true]:
+	_check("Barrido: de (7,9) a (8,9) choca con el muro que cierra el atajo",
+		_capsule_blocked(section.cell_to_local(SHORTCUT_WALL + Vector2i.LEFT), section.cell_to_local(SHORTCUT_WALL)))
+	for jump_walls: bool in [false]:
 		var path: Array[Vector2i] = _full_route(jump_walls)
 		var into_wall: int = 0
 		var elsewhere: int = 0
@@ -465,9 +470,8 @@ func _test_with_player() -> void:
 	await _test_spike_hit(section, player, cp3)
 	await _test_spike_timing(section, player, cp3)
 	var walk_time: float = await _test_full_route(section, player, false)
-	var jump_time: float = await _test_full_route(section, player, true)
-	_check("Saltando W3 se tarda menos que andando (%.1f s frente a %.1f s)" % [jump_time, walk_time],
-		jump_time > 0.0 and walk_time > 0.0 and jump_time < walk_time * 0.85)
+	_check("Recorrido completo cronometrando los pinchos (%.1f s)" % walk_time, walk_time > 0.0)
+	await _test_shortcut_closed(section, player)
 
 	_release_all()
 	scene.queue_free()
@@ -605,6 +609,22 @@ func _test_full_route(section: Level5Maze, player: Player, jump_walls: bool) -> 
 	else:
 		_check("%s: nunca se sube a W3 (cima %.2f m)" % [label, top_y[0]], top_y[0] < 0.2)
 	return seconds if ok else -1.0
+
+
+## Salta W3 desde (3,7), baja hasta (7,9) e intenta seguir hacia la E: el muro
+## de (8,9) le corta el paso.
+func _test_shortcut_closed(section: Level5Maze, player: Player) -> void:
+	await _wait_vulnerable()
+	await _place(player, section.to_global(section.cell_to_local(Vector2i(3, 7))) + Vector3(0, 0.1, 0))
+	var top_y: Array[float] = [-INF]
+	var reached: bool = await _move_straight(section, player, Vector2i(7, 7), true, 6.0, top_y)
+	reached = reached and await _move_straight(section, player, Vector2i(7, 9), false, 4.0, top_y)
+	_check("Atajo: salta W3 (cima %.2f m) y llega a (7,9)" % top_y[0], reached and absf(top_y[0] - 0.8) < 0.05,
+		str(player.global_position))
+	var passed: bool = await _move_straight(section, player, Vector2i(11, 9), false, 3.0, top_y)
+	var face_x: float = section.to_global(section.cell_to_local(SHORTCUT_WALL)).x - Level5Data.CELL_SIZE * 0.5
+	_check("Atajo cerrado: el muro de (8,9) le corta el paso a la E (se queda en X = %.2f, el muro empieza en %.2f)" % [
+		player.global_position.x, face_x], not passed and player.global_position.x < face_x - PLAYER_RADIUS + 0.05)
 
 
 ## Desde parado en la casilla anterior (a 3 m del centro del pincho), simula

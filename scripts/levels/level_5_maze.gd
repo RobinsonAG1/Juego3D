@@ -63,10 +63,12 @@ func _load_data() -> void:
 			maze_text = Level5Data.MAZE_2_MAP
 			guides = Level5Data.maze_2_guides()
 			spike_offsets = Level5Data.maze_2_spike_offsets()
+			spike_timing = Level5Data.maze_2_spike_timing()
 		_:
 			maze_text = Level5Data.MAZE_1_MAP
 			guides = Level5Data.maze_1_guides()
 			spike_offsets = {}
+			spike_timing = {}
 
 
 func _checkpoint_data() -> Array[Dictionary]:

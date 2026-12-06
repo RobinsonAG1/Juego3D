@@ -4,6 +4,11 @@ Fecha: 2026-12-06
 Estado: construido y verificado.
 Diseño de referencia: [diseno.md](diseno.md) §5.
 
+> *Ajuste posterior (tras la prueba manual, ver
+> [fase_8_checklist.md](fase_8_checklist.md) §10):* un muro en (8, 9) cierra el
+> atajo de W3 y los pinchos pasan a un ciclo de 2,0 s (1,0 + 0,3 + 0,7 s,
+> desfase 1,0 s). Las cifras de este documento son las de la Fase 5.
+
 ## 1. Objetivo
 
 Construir el segundo laberinto del Nivel 5, a Y = 3,5 en el nivel

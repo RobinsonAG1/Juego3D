@@ -74,6 +74,8 @@ static func maze_1_guides() -> Array[Dictionary]:
 ## Y = 3,5 en el nivel ensamblado. La segunda línea empieza con un espacio: es
 ## la entrada oeste abierta, que continúa la Pasarela del Parkour A.
 ## S en (1,1) y E en (14,9). Pinchos X1 (5,5) y X2 (11,3); muro bajo W3 (4,7).
+## El muro de (8,9) cierra el atajo: W3 solo lleva a un callejón y el único
+## camino a la E es el largo, por los dos pinchos (ajuste tras la prueba manual).
 ## Con start_at_origin, la Entry queda en (-3, 0, 0) y E en (39, 0, 24).
 const MAZE_2_MAP: String = """###############
  S#   #       #
@@ -84,12 +86,19 @@ const MAZE_2_MAP: String = """###############
 # # ####### # #
 #   =     #   #
 ##### # ### ###
-#     #       E
+#     # #     E
 ###############"""
 
 const SPIKE_SYMBOL: String = "X"
-## Desfase entre las dos trampas: X2 está arriba cuando X1 está abajo.
-const SPIKE_OFFSET: float = 1.3
+## Ritmo de los pinchos del Laberinto 2: ciclo de 2,0 s, más rápido que el de
+## la escena (3,0 s), para que suban y bajen casi sin parar y haya que elegir
+## el momento de cruzar. Quedan 1,3 s sin pinchos arriba por ciclo.
+const SPIKE_DOWN_TIME: float = 1.0
+const SPIKE_WARNING_TIME: float = 0.3
+const SPIKE_UP_TIME: float = 0.7
+## Desfase entre las dos trampas (medio ciclo): X2 está arriba cuando X1 está
+## abajo.
+const SPIKE_OFFSET: float = 1.0
 
 
 ## Guías del Laberinto 2: la S y cada cruce del recorrido andando. El atajo
@@ -109,6 +118,15 @@ static func maze_2_spike_offsets() -> Dictionary:
 	return {
 		Vector2i(5, 5): 0.0,
 		Vector2i(11, 3): SPIKE_OFFSET,
+	}
+
+
+## Tiempos de las trampas de pinchos del Laberinto 2 (propiedades de SpikeTrap).
+static func maze_2_spike_timing() -> Dictionary:
+	return {
+		"down_time": SPIKE_DOWN_TIME,
+		"warning_time": SPIKE_WARNING_TIME,
+		"up_time": SPIKE_UP_TIME,
 	}
 
 

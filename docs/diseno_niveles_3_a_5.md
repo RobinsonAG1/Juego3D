@@ -178,6 +178,9 @@ invulnerabilidad "para peligros de daño".
 - Los péndulos de un mismo tramo se desfasan **0,25 periodos** (0,6 s): quien
   pasa el primero justo después de su pasada encuentra el segundo a 39° (2,8 m)
   del centro.
+- *Nivel 5, ajuste tras la prueba manual:* los pinchos del Laberinto 2 usan
+  un ciclo más rápido (abajo 1,0 s, aviso 0,3 s, arriba 0,7 s) definido en
+  `Level5Data`; la escena conserva los tiempos de la tabla.
 - Los péndulos van al aire libre (Parkour). En los laberintos se usan pinchos,
   que caben en una casilla sin atravesar muros.
 

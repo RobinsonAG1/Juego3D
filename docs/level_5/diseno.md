@@ -122,6 +122,12 @@ cubrir también ese cruce a la vuelta.)*
 15 × 11 casillas (**45 × 33 m**), entrada oeste abierta. `X` = trampa de
 pinchos.
 
+*Ajuste tras la prueba manual (2026-12-06):* el atajo de W3 era demasiado
+fácil (bajar todo a la derecha, saltar W3 y salir sin pasar ningún pincho), así
+que un muro en **(8, 9)** lo cierra: solo queda el camino largo. Los pinchos
+pasan a un ciclo de **2,0 s** para que suban y bajen casi sin parar. Detalle en
+[fase_8_checklist.md](fase_8_checklist.md) §10.
+
 ```text
 ###############
  S#   #       #
@@ -132,17 +138,17 @@ pinchos.
 # # ####### # #
 #   =     #   #
 ##### # ### ###
-#     #       E
+#     # #     E
 ###############
 ```
 
 | Métrica | Valor |
 |---|---:|
-| Celdas libres | 72 |
-| Bucles andando / saltando | 0 / 1 |
-| Callejones | 4 |
-| Recorrido andando (cruza los 2 pinchos) | 33 pasos = 99 m |
-| **Recorrido saltando el muro bajo (evita los pinchos)** | **21 pasos = 63 m** |
+| Celdas libres | ~~72~~ 71 |
+| Bucles andando / saltando | 0 / ~~1~~ 0 |
+| Callejones | ~~4~~ 6 |
+| **Único recorrido (cruza los 2 pinchos)** | **33 pasos = 99 m** |
+| ~~Recorrido saltando el muro bajo (evita los pinchos)~~ | ~~21 pasos = 63 m~~ — cerrado por el muro de (8, 9) |
 
 | Elemento | Celda | Local |
 |---|---|---|
@@ -151,12 +157,19 @@ pinchos.
 | Pinchos X1 | (5, 5) | (12, 0, 12) |
 | Pinchos X2 | (11, 3) | (30, 0, 6) |
 | Muro bajo W3 | (4, 7) | (9, 0, 18) |
+| Muro que cierra el atajo | (8, 9) | (21, 0, 24) |
 | Salida `E` / Exit | (14, 9) | (39, 0,1, 24) |
 
 - Guías: (1,1) SUR · (13,3) SUR · (11,7) SUR · (11,9) ESTE.
-- Pinchos: aviso 0,4 s, arriba 1,0 s, abajo 1,6 s; X1 y X2 desfasados 1,3 s.
+- Pinchos: ~~aviso 0,4 s, arriba 1,0 s, abajo 1,6 s; X1 y X2 desfasados
+  1,3 s~~ → abajo **1,0 s**, aviso **0,3 s**, arriba **0,7 s** (ciclo de
+  2,0 s); X1 y X2 desfasados **1,0 s** (medio ciclo: nunca están arriba a la
+  vez). Los tiempos están en `Level5Data` (`maze_2_spike_timing()`); la escena
+  `spike_trap.tscn` conserva sus valores (3,0 s).
 - **CP3** es necesario: sin él, un pincho devolvería al jugador al Bastión.
-- El muro bajo W3 es el atajo «experto»: evita los dos pinchos.
+- ~~El muro bajo W3 es el atajo «experto»: evita los dos pinchos.~~ W3 sigue
+  ahí, pero pasado W3 solo hay un callejón: para salir hay que volver a
+  saltarlo.
 
 ## 6. Parkour B — «La Escalera del Eclipse» (vacío real)
 
@@ -282,7 +295,9 @@ No existe menú principal, así que el final se resuelve con lo que ya hay:
       restaura las frágiles; el segundo de invulnerabilidad evita golpes
       dobles.
 - [x] La palanca es obligatoria aun saltando muros bajos.
-- [x] El Laberinto 2 se puede cruzar andando (pasando los pinchos) o
-      saltando el muro bajo (evitándolos).
+- [x] ~~El Laberinto 2 se puede cruzar andando (pasando los pinchos) o
+      saltando el muro bajo (evitándolos).~~ *Ajustado tras la prueba
+      manual:* el Laberinto 2 solo se cruza por el camino largo, pasando los
+      dos pinchos; el muro de (8, 9) cierra el atajo de W3.
 - [x] La meta del Nivel 4 carga el Nivel 5; la Cumbre muestra el mensaje final
       y vuelve al Nivel 1.

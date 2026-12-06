@@ -11,7 +11,9 @@ extends Node3D
 ## 3. Golpes: cada peligro devuelve al checkpoint de su tramo, restaura las
 ##    frágiles y no golpea dos veces; la invulnerabilidad protege 1 s.
 ## 4. La palanca es obligatoria aun saltando muros bajos.
-## 5. El Laberinto 2 se cruza andando (pinchos) y saltando W3 (sin pinchos).
+## 5. El Laberinto 2 solo se cruza por el camino largo, pasando los dos
+##    pinchos: el muro de (8,9) cierra el atajo de W3 (ajuste tras la prueba
+##    manual; el diseño original permitía evitarlos saltando W3).
 ## 6. La meta del Nivel 4 carga el Nivel 5 y la Cumbre vuelve al Nivel 1.
 ##
 ## Ejecutar en headless (con --fixed-fps 60 va más rápido que el tiempo real):
@@ -31,6 +33,11 @@ const MAZE_2_ENTRY_CELL := Vector2i(0, 1)
 const MAX_GAP_RATIO: float = 0.61112
 const MAX_RISE: float = 0.6
 const MIN_SAFE_WINDOW: float = 0.9
+## Ventana mínima para salir desde parado con el modelo del bot (con sus
+## márgenes). Es más corta que la ventana física: los pinchos rápidos del
+## Laberinto 2 piden elegir el momento.
+const MIN_LAUNCH_WINDOW: float = 0.4
+const SHORTCUT_WALL := Vector2i(8, 9)
 
 const RUN_SPEED: float = 6.0
 const JUMP_VELOCITY: float = 7.5
@@ -70,7 +77,7 @@ func _ready() -> void:
 	await _test_hazard_reach_and_windows(level)
 	await _test_lever_required(level, player)
 	await _test_parkour_a_hits(level, player)
-	await _test_maze_2_both_ways(level, player)
+	await _test_maze_2_long_route(level, player)
 	await _test_spike_hits(level, player)
 	await _test_parkour_b_hits(level, player)
 	await _test_summit(level, player)
@@ -155,7 +162,7 @@ func _test_jump_tables() -> void:
 func _test_maze_rules() -> void:
 	var mazes: Dictionary = {
 		"Laberinto 1": [Level5Data.MAZE_1_MAP, 93, 45],
-		"Laberinto 2": [Level5Data.MAZE_2_MAP, 33, 21],
+		"Laberinto 2": [Level5Data.MAZE_2_MAP, 33, 33],
 	}
 	_check("C1: los muros bajos (%.1f m) superan los 0,6 m: no pueden ser obligatorios" % Level5Data.LOW_WALL_HEIGHT,
 		Level5Data.LOW_WALL_HEIGHT > MAX_RISE)
@@ -302,7 +309,7 @@ func _test_launch_windows(level: Node3D) -> void:
 		_check("C2 %s: se puede salir %.2f s de cada ciclo de %.1f s (%.0f %%; la más larga seguida %.2f s)" % [
 			String(case[0]), float(window.total), float(case[1]), 100.0 * float(window.total) / float(case[1]),
 			float(window.longest)],
-			float(window.total) >= MIN_SAFE_WINDOW and float(window.total) < 0.9 * float(case[1]))
+			float(window.total) >= MIN_LAUNCH_WINDOW and float(window.total) < 0.9 * float(case[1]))
 
 
 ## Muestra un ciclo en 480 instantes: segundos seguros en total y la racha
@@ -405,9 +412,10 @@ func _test_hazard_reach_and_windows(level: Node3D) -> void:
 		var stats: Dictionary = _run_stats(runs[i].runs as Array)
 		var label: String = String(probes[i][0])
 		if hazard is SpikeTrap:
-			_check("C2 %s: arriba %.2f s y abajo %.2f s por ciclo (ventana ≥ 0,9 s)" % [
-				label, float(stats.max_danger), float(stats.min_safe)],
-				absf(float(stats.max_danger) - 1.0) < 0.05 and float(stats.min_safe) >= MIN_SAFE_WINDOW)
+			var trap := hazard as SpikeTrap
+			_check("C2 %s: arriba %.2f s y sin pinchos %.2f s por ciclo de %.1f s (ventana ≥ 0,9 s)" % [
+				label, float(stats.max_danger), float(stats.min_safe), trap.get_cycle_duration()],
+				absf(float(stats.max_danger) - trap.up_time) < 0.05 and float(stats.min_safe) >= MIN_SAFE_WINDOW)
 		elif label.ends_with("carril Z = 0,9"):
 			# Fuera del centro las dos pasadas no son simétricas: al menos una
 			# de las dos ventanas de cada periodo pasa de 0,9 s.
@@ -778,10 +786,10 @@ func _hazard_name(hazard: Hazard) -> String:
 
 
 # ---------------------------------------------------------------------------
-# Criterio 5 — el Laberinto 2 andando (pinchos) o saltando W3 (sin pinchos)
+# Criterio 5 — el Laberinto 2 solo por el camino largo (los dos pinchos)
 # ---------------------------------------------------------------------------
 
-func _test_maze_2_both_ways(level: Node3D, player: Player) -> void:
+func _test_maze_2_long_route(level: Node3D, player: Player) -> void:
 	var maze := level.get_node("Maze2") as Level5Maze
 	var rows: PackedStringArray = maze.get_rows()
 	var traps: Array[SpikeTrap] = maze.get_spike_traps()
@@ -792,37 +800,54 @@ func _test_maze_2_both_ways(level: Node3D, player: Player) -> void:
 	var entry: Vector3 = maze.to_global(maze.cell_to_local(MAZE_2_ENTRY_CELL))
 	var exit_marker := maze.get_node("Exit") as Node3D
 
-	for jump_walls: bool in [true, false]:
-		var label: String = "Laberinto 2 %s" % ("saltando W3" if jump_walls else "andando")
-		var route: Array[Vector2i] = [MAZE_2_ENTRY_CELL]
-		route.append_array(Level5Data.route(rows, jump_walls))
-		var on_spikes: int = route.filter(func(c: Vector2i) -> bool: return spike_cells.has(c)).size()
-		await _wait_vulnerable()
-		await _place(player, entry + Vector3(0, 0.1, 0))
-		if not jump_walls:
-			_check("C3: CP3 activado en la entrada del Laberinto 2",
-				GameManager.checkpoint_transform.origin.distance_to(maze.get_checkpoints()[0].global_position) < 0.6)
-		var hits_before: int = _hits(hazards)
-		var respawns_before: int = _respawns
-		var crossed: Array[int] = [0]
-		var lever_time: Array[float] = [-1.0]
-		var top_y: Array[float] = [-INF]
-		var start_frame: int = Engine.get_physics_frames()
-		var ok: bool = await _walk_maze(player, maze, route, jump_walls, traps, lever_time, start_frame, label,
-			crossed, top_y)
-		var seconds: float = float(Engine.get_physics_frames() - start_frame) / Engine.physics_ticks_per_second
-		var arrived: bool = ok and _flat_distance(player.global_position, exit_marker.global_position) < 0.8
-		if jump_walls:
-			_check("C5 %s: el recorrido no pisa ningún pincho" % label, on_spikes == 0)
-			_check("C5 %s: salta el muro bajo (cima %.2f m) y llega a la E en %d pasos y %.1f s sin esperar" % [
-				label, top_y[0] - maze.global_position.y, route.size() - 1, seconds],
-				arrived and crossed[0] == 0 and absf(top_y[0] - maze.global_position.y - Level5Data.LOW_WALL_HEIGHT) < 0.05)
-		else:
-			_check_int("C5 %s: el recorrido pisa los dos pinchos" % label, on_spikes, 2)
-			_check("C5 %s: cruza los dos pinchos cronometrándolos y llega a la E en %d pasos y %.1f s" % [
-				label, route.size() - 1, seconds], arrived and crossed[0] == 2)
-		_check("C5 %s: ningún golpe ni respawn" % label, _hits(hazards) == hits_before and _respawns == respawns_before,
-			"golpes %d, respawns %d" % [_hits(hazards) - hits_before, _respawns - respawns_before])
+	var walking: Array[Vector2i] = Level5Data.route(rows, false)
+	_check("C5: saltando W3 no hay atajo (el recorrido más corto es el mismo)", Level5Data.route(rows, true) == walking)
+	var blocked := PackedStringArray()
+	for row: String in rows:
+		blocked.append(row.replace(Level5Data.SPIKE_SYMBOL, "#"))
+	_check("C5: sin pisar pinchos la E es inalcanzable, ni andando ni saltando W3",
+		Level5Data.route(blocked, false).is_empty() and Level5Data.route(blocked, true).is_empty())
+
+	# Camino largo con un Player real, cronometrando los pinchos rápidos.
+	var label: String = "Laberinto 2 andando"
+	var route: Array[Vector2i] = [MAZE_2_ENTRY_CELL]
+	route.append_array(walking)
+	var on_spikes: int = route.filter(func(c: Vector2i) -> bool: return spike_cells.has(c)).size()
+	await _wait_vulnerable()
+	await _place(player, entry + Vector3(0, 0.1, 0))
+	_check("C3: CP3 activado en la entrada del Laberinto 2",
+		GameManager.checkpoint_transform.origin.distance_to(maze.get_checkpoints()[0].global_position) < 0.6)
+	var hits_before: int = _hits(hazards)
+	var respawns_before: int = _respawns
+	var crossed: Array[int] = [0]
+	var lever_time: Array[float] = [-1.0]
+	var top_y: Array[float] = [-INF]
+	var start_frame: int = Engine.get_physics_frames()
+	var ok: bool = await _walk_maze(player, maze, route, false, traps, lever_time, start_frame, label, crossed, top_y)
+	var seconds: float = float(Engine.get_physics_frames() - start_frame) / Engine.physics_ticks_per_second
+	_check_int("C5 %s: el recorrido pisa los dos pinchos" % label, on_spikes, 2)
+	_check("C5 %s: cruza los dos pinchos cronometrándolos y llega a la E en %d pasos y %.1f s" % [
+		label, route.size() - 1, seconds],
+		ok and crossed[0] == 2 and _flat_distance(player.global_position, exit_marker.global_position) < 0.8)
+	_check("C5 %s: ningún golpe ni respawn" % label, _hits(hazards) == hits_before and _respawns == respawns_before,
+		"golpes %d, respawns %d" % [_hits(hazards) - hits_before, _respawns - respawns_before])
+
+	# Atajo cerrado: salta W3, baja a (7,9) y el muro de (8,9) le corta el paso.
+	var shortcut: Array[Vector2i] = [Vector2i(3, 7), Vector2i(4, 7), Vector2i(5, 7), Vector2i(6, 7), Vector2i(7, 7),
+		Vector2i(7, 8), Vector2i(7, 9)]
+	await _wait_vulnerable()
+	await _place(player, maze.to_global(maze.cell_to_local(shortcut[0])) + Vector3(0, 0.1, 0))
+	top_y[0] = -INF
+	var no_traps: Array[SpikeTrap] = []
+	ok = await _walk_maze(player, maze, shortcut, true, no_traps, lever_time, start_frame, "Laberinto 2 atajo", crossed,
+		top_y)
+	_check("C5: salta W3 (cima %.2f m) y llega a (7,9)" % (top_y[0] - maze.global_position.y),
+		ok and absf(top_y[0] - maze.global_position.y - Level5Data.LOW_WALL_HEIGHT) < 0.05)
+	var low_walls: Array[Vector2i] = [Vector2i(4, 7)]
+	var passed: bool = await _move_straight(maze, player, Vector2i(11, 9), false, low_walls, top_y)
+	var face_x: float = maze.to_global(maze.cell_to_local(SHORTCUT_WALL)).x - Level5Data.CELL_SIZE * 0.5
+	_check("C5: el muro de (8,9) le corta el paso a la E (se queda a %.2f m de su cara)" % (face_x - player.global_position.x),
+		not passed and player.global_position.x < face_x - PLAYER_RADIUS + 0.05)
 
 
 # ---------------------------------------------------------------------------

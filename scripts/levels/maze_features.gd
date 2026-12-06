@@ -36,6 +36,9 @@ const SPIKE_SYMBOL: String = "X"
 @export var guides: Array[Dictionary] = []
 ## Desfase en segundos del reloj de cada trampa de pinchos (celda → segundos).
 @export var spike_offsets: Dictionary = {}
+## Tiempos de las trampas de pinchos ("down_time", "warning_time", "up_time").
+## Vacío = los de la escena de la trampa.
+@export var spike_timing: Dictionary = {}
 @export var spike_trap_scene: PackedScene = preload("res://prefabs/world/spike_trap.tscn")
 
 @export_group("Medidas")
@@ -184,6 +187,8 @@ func _build_features() -> void:
 			var trap := spike_trap_scene.instantiate() as SpikeTrap
 			trap.name = "Spikes_%d_%d" % [cell.x, cell.y]
 			trap.position = cell_to_local(cell)
+			for property: String in spike_timing:
+				trap.set(property, float(spike_timing[property]))
 			trap.time_offset = float(spike_offsets.get(cell, 0.0))
 			trap.set_meta("cell", cell)
 			spikes_root.add_child(trap)
