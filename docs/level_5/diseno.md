@@ -239,6 +239,10 @@ No existe menú principal, así que el final se resuelve con lo que ya hay:
   durante el cambio de escena.
 - Columna de luz dorada sobre la Cumbre y partículas al tocar la meta.
 - Si más adelante se crea un menú, solo hay que cambiar `next_level`.
+- *Construido en la Fase 2:* el mensaje dura **8 s** (no 6) para que siga en
+  pantalla al cargar el Nivel 1; la vuelta sigue siendo a los 6 s. La columna
+  de luz mide 40 m y usa un material nuevo, `mat_goal_column`
+  ([fase_2_prefabs.md](fase_2_prefabs.md)).
 
 ## 9. Archivos
 

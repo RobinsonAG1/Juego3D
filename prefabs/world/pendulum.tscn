@@ -1,0 +1,22 @@
+[gd_scene load_steps=6 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/pendulum.gd" id="1_script"]
+[ext_resource type="Material" path="res://assets/materials/mat_hazard.tres" id="2_hazard"]
+[ext_resource type="Material" path="res://assets/materials/mat_iron.tres" id="3_support"]
+[ext_resource type="AudioStream" path="res://assets/audio/hazard_hit.wav" id="4_hit"]
+[ext_resource type="AudioStream" path="res://assets/audio/pendulum_whoosh.wav" id="5_whoosh"]
+
+[node name="Pendulum" type="Area3D"]
+collision_layer = 4
+collision_mask = 2
+monitorable = false
+script = ExtResource("1_script")
+pivot_height = 5.5
+arm_length = 4.5
+amplitude_degrees = 60.0
+period = 2.4
+blade_size = Vector3(0.3, 1.2, 1.2)
+whoosh_sound = ExtResource("5_whoosh")
+hazard_material = ExtResource("2_hazard")
+support_material = ExtResource("3_support")
+hit_sound = ExtResource("4_hit")
