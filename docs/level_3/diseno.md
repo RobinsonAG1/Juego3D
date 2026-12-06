@@ -246,12 +246,15 @@ Sin checkpoint propio: se conserva CP1.
 
 ## 9. Criterios de aceptación
 
-- [ ] Saltos obligatorios ≤ 49 % del alcance en llano y subidas ≤ 0,6 m.
-- [ ] Ninguna frágil precede a una móvil; ningún checkpoint sobre frágil.
-- [ ] Toda frágil se cruza andando antes de que caiga (0,63 s < 0,7 s).
-- [ ] Las frágiles se restauran al reaparecer.
-- [ ] Sin la palanca, la E de cada laberinto es inalcanzable; con ella, el
+Todos cumplidos el 2026-12-06; evidencia en
+[fase_8_checklist.md](fase_8_checklist.md).
+
+- [x] Saltos obligatorios ≤ 49 % del alcance en llano y subidas ≤ 0,6 m.
+- [x] Ninguna frágil precede a una móvil; ningún checkpoint sobre frágil.
+- [x] Toda frágil se cruza andando antes de que caiga (0,63 s < 0,7 s).
+- [x] Las frágiles se restauran al reaparecer.
+- [x] Sin la palanca, la E de cada laberinto es inalcanzable; con ella, el
       rastrillo se abre y queda abierto tras un respawn.
-- [ ] Caer en Parkour A no penaliza; caer en Parkour B reaparece en CP2/CP3.
-- [ ] La meta del Nivel 2 carga el Nivel 3 y la del Nivel 3 muestra
+- [x] Caer en Parkour A no penaliza; caer en Parkour B reaparece en CP2/CP3.
+- [x] La meta del Nivel 2 carga el Nivel 3 y la del Nivel 3 muestra
       «Nivel 4 próximamente» mientras no exista.
