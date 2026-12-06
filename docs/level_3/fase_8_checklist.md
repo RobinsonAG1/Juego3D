@@ -150,4 +150,4 @@ godot --path .
 | 4 y 5 — Parkour A y Laberinto 2 (y foso del Nivel 2 corregido) | `cc56cb6` |
 | 6 — Parkour B | `2057464` |
 | 7 — ensamblado | `0b1575b` |
-| 8 — checklist final | pendiente de commit |
+| 8 — checklist final | `ce7b4f0` |
