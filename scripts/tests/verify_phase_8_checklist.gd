@@ -61,7 +61,7 @@ func _test_acceptance_data() -> void:
 	_check_int("Datos: ancho Maze1", rows_1[0].length(), 17)
 	_check_int("Datos: filas Maze2", rows_2.size(), 7)
 	_check_int("Datos: ancho Maze2", rows_2[0].length(), 11)
-	_check_int("Datos: celdas libres Maze1", Level2Data.free_cells(rows_1).size(), 70)
+	_check_int("Datos: celdas libres Maze1", Level2Data.free_cells(rows_1).size(), 80)
 	_check_int("Datos: celdas libres Maze2", Level2Data.free_cells(rows_2).size(), 31)
 	_check("Datos: camino Maze1", not Level2Data.solve_map(rows_1).is_empty())
 	_check("Datos: camino Maze2", not Level2Data.solve_map(rows_2).is_empty())

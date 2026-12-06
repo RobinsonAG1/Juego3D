@@ -40,19 +40,19 @@ Mapa de 17 × 11 casillas (51 × 33 m), casilla de 3 m, muros de 2,5 m:
 #S      #       #
 # ##### # ### # #
 # #     # #   # #
-# # ##### # #####
-# #       # #####
+# # ##### # ### #
+# #       # #   #
 ### ### # # #####
-### ### # #     #
-### ### # ### # #
-#   ### #   # # E
+# # # # # #     #
+# # # # # ### # #
+#   #   #   # # E
 #################
 ```
 
 | Métrica | Valor |
 |---|---:|
 | Columnas × filas | 17 × 11 |
-| Celdas libres | 70 |
+| Celdas libres | 80 |
 | Bucles | 0 |
 | Celdas del camino S→E | 44 |
 | Tramos del camino | 43 |
@@ -63,6 +63,19 @@ Mapa de 17 × 11 casillas (51 × 33 m), casilla de 3 m, muros de 2,5 m:
 La S se cuenta como bifurcación porque tiene dos salidas: el camino correcto al
 este y el callejón sur de 4 casillas. Los otros cinco puntos son cruces reales
 de grado 3.
+
+**Cambio del 2026-12-06:** el mapa original tenía tres bloques macizos de
+muro (9 × 9 m o más) que se veían como cuadros sin nada dentro. Se han
+sustituido por pasillos sin salida alargando tres callejones que ya existían:
+
+| Bloque | Casillas abiertas | Callejón que se alarga |
+|---|---|---|
+| Noreste, bajo (15,3) | (15,4), (15,5), (14,5), (13,5) | El de (15,1)–(15,3): ahora mide 7 casillas |
+| Oeste, sobre (1,9) | (1,8), (1,7) | El de (3,5) al sur: ahora mide 8 casillas |
+| Centro-sur, junto a (7,9) | (6,9), (5,9), (5,8), (5,7) | El de (7,5) al sur: ahora mide 8 casillas |
+
+Son 10 casillas libres más (de 70 a 80), todas de callejón. El camino S→E,
+los cruces y las seis guías no cambian, y sigue sin haber bucles.
 
 ### Las seis guías
 
@@ -104,12 +117,12 @@ Verificación headless de `levels/_verify_phase_3.tscn`: **92 comprobaciones, 0 
 
 Se comprobó:
 
-- Mapa: 17 × 11, 70 celdas libres, 0 bucles, 44 celdas de camino, 43 tramos,
+- Mapa: 17 × 11, 80 celdas libres, 0 bucles, 44 celdas de camino, 43 tramos,
   129 m, S en (1,1) y E en (16,9).
 - Las seis bifurcaciones del brief están cubiertas.
 - Marcadores Entry/Exit y SpawnPoint/ExitPoint en las posiciones exactas.
 - Faro sobre la E; suelo de 51 × 0,5 × 33 m y muros de 2,5 m en la capa 1.
-- 70 parches de suelo: 44 claros y 26 oscuros, todos quads sin colisión.
+- 80 parches de suelo: 44 claros y 36 oscuros, todos quads sin colisión.
 - 6 flechas en las posiciones y giros correctos.
 - 6 antorchas encendidas en las posiciones previstas.
 - La escena de prueba coloca al Player en la S, mira al este y registra el

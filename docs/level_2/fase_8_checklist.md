@@ -63,7 +63,7 @@ Se comprobó:
 - **Saltos A1–A5 y B1–B6:** todos dentro del 49 %, sin subidas mayores de
   0,6 m y alcanzables con el desnivel real. Peor hueco: 2,0 m.
 - **Móviles:** `smooth = false` y pausa suficiente para saltar en todas.
-- **Laberintos:** 17×11 con 70 celdas libres y camino S→E; 11×7 con 31 celdas
+- **Laberintos:** 17×11 con 80 celdas libres y camino S→E; 11×7 con 31 celdas
   libres y camino S→E.
 - **Nivel 1:** cuatro secciones, un único Player y una única cámara; su meta
   apunta al Nivel 2 y la escena existe.

@@ -11,12 +11,12 @@ const MAP_ROWS: Array[String] = [
 	"#S      #       #",
 	"# ##### # ### # #",
 	"# #     # #   # #",
-	"# # ##### # #####",
-	"# #       # #####",
+	"# # ##### # ### #",
+	"# #       # #   #",
 	"### ### # # #####",
-	"### ### # #     #",
-	"### ### # ### # #",
-	"#   ### #   # # E",
+	"# # # # # #     #",
+	"# # # # # ### # #",
+	"#   #   #   # # E",
 	"#################",
 ]
 
@@ -39,7 +39,7 @@ func _test_map_data() -> void:
 	var analysis: Dictionary = _analyze_map()
 	_check_int("Mapa: columnas", analysis["width"], 17)
 	_check_int("Mapa: filas", analysis["height"], 11)
-	_check_int("Mapa: celdas libres", analysis["free"], 70)
+	_check_int("Mapa: celdas libres", analysis["free"], 80)
 	_check_int("Mapa: bucles", analysis["loops"], 0)
 	_check_int("Mapa: celdas del camino", analysis["path_cells"], 44)
 	_check_int("Mapa: tramos del camino", analysis["steps"], 43)
@@ -135,7 +135,7 @@ func _check_guides(section: Level2Maze) -> void:
 	var patches: Node3D = section.get_node_or_null("Guides/FloorPatches") as Node3D
 	_check("Parches de suelo", patches != null, Vector3.ZERO)
 	if patches != null:
-		_check_int("Parches: total", patches.get_child_count(), 70)
+		_check_int("Parches: total", patches.get_child_count(), 80)
 		var path_count: int = 0
 		var dead_count: int = 0
 		var plane_ok: bool = true
@@ -151,7 +151,7 @@ func _check_guides(section: Level2Maze) -> void:
 			elif material_path.ends_with("mat_floor_dark.tres"):
 				dead_count += 1
 		_check_int("Parches: camino claro", path_count, 44)
-		_check_int("Parches: callejones oscuros", dead_count, 26)
+		_check_int("Parches: callejones oscuros", dead_count, 36)
 		_check("Parches: quads", plane_ok, Vector3.ZERO)
 		var start_patch: Node3D = patches.get_node_or_null("Patch_1_1") as Node3D
 		_check("Parche en la S", start_patch != null, Vector3.ZERO)

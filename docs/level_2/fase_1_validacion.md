@@ -74,6 +74,7 @@ He ejecutado un BFS sobre los dos mapas del brief:
 | Maze 1 | 17×11 | 70 | **0** | **6** | (45, 0, 24) | 43 celdas = 129 m | 6 celdas = 18 m |
 | Maze 2 | 11×7 | 31 | **0** | **2** | (27, 0, 12) | 17 celdas = 51 m | 8 celdas = 24 m |
 
+- **Nota (2026-12-06):** el Maze 1 se amplió después a 80 celdas libres para sustituir tres bloques macizos por pasillos sin salida; los callejones más largos pasan a 8 celdas (24 m). Ver [fase_3_laberinto_1.md](fase_3_laberinto_1.md) §3. La tabla refleja el mapa original del brief.
 - **Maze 1:** las 6 bifurcaciones del brief están en (0,0), (6,12), (18,12), (24,12), (36,0) y (36,18). Todas las direcciones correctas coinciden. Sin bucles. Tiempo estimado: ~22 s a velocidad de carrera en línea recta; con giros y algún callejón, muy por debajo de 4 min.
 - **Maze 2:** las 2 bifurcaciones están en (0,0) y (18,12); la entrada es la celda abierta de (-3,0,0). Sin bucles. El callejón norte mide en realidad **8 celdas (24 m)**, no 6 como dice el brief. No rompe el objetivo de 15–20 s: camino 51 m + callejón 48 m de ida y vuelta ≈ 16,5 s a 6 m/s. Como el mapa está marcado como fijo, **no lo cambio**; solo lo dejo anotado.
 - El "callejón SUR de 6 casillas" de Maze 1 en (6,12) y (24,12) es un callejón en L (4 al sur + 2 al este/oeste); por eso el brief habla de 6. Correcto.

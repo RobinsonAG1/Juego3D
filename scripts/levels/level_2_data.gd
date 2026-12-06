@@ -27,16 +27,18 @@ const GOAL_EDGE_MATERIAL: Material = preload("res://assets/materials/mat_goal.tr
 
 ## Laberinto 1: 17 columnas × 11 filas (51 × 33 m).
 ## S está en (1,1) y E en (16,9). Con start_at_origin, E queda en (45, 0, 24).
+## No debe quedar ningún bloque macizo de muro (2×2 casillas "#" o más): los
+## huecos se rellenan alargando un callejón sin salida, sin crear bucles.
 const MAZE_1_MAP: String = """#################
 #S      #       #
 # ##### # ### # #
 # #     # #   # #
-# # ##### # #####
-# #       # #####
+# # ##### # ### #
+# #       # #   #
 ### ### # # #####
-### ### # #     #
-### ### # ### # #
-#   ### #   # # E
+# # # # # #     #
+# # # # # ### # #
+#   #   #   # # E
 #################"""
 
 ## Laberinto 2: 11 columnas × 7 filas (33 × 21 m).
