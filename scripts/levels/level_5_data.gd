@@ -229,3 +229,108 @@ static func lever_off_path(rows: PackedStringArray) -> int:
 			break
 		steps += 1
 	return steps
+
+
+# ---------------------------------------------------------------------------
+# Parkour A — «Las Murallas» (vacío real)
+# ---------------------------------------------------------------------------
+# Coordenadas locales: Y = 0 es la cara superior de PlataformaCP1 (la salida
+# del Laberinto 1). No hay foso: caer lleva a la KillZone local (Y = -6) y se
+# reaparece en CP1 o CP2.
+#
+# Recorrido en X: CP1 [0, 4] · P1 [6,5, 9,5] · P2 [11,5, 17,5] (barredora) ·
+# C1 [19,5, 22,5] · C2 [24,5, 27,5] · P3 [29,5, 33,5] (T1 en [31,5, 33,5]) ·
+# Bastión [34,5, 44,5] (péndulo en 40, CP2 en 43) · Pasarela [44,5, 50,5].
+
+const PARKOUR_PLATFORM_HEIGHT: float = 0.5
+## Velocidad de los trampolines (vértice 3,84 m), como en el Nivel 4.
+const JUMP_PAD_VELOCITY: float = 13.0
+## Altura de la cara superior del Bastión y de la Pasarela.
+const RAMPART_TOP_Y: float = 3.5
+## El Bastión es un lienzo de muralla macizo hasta Y = -2,5 (6 m de alto).
+const RAMPART_BOTTOM_Y: float = -2.5
+const A_KILL_Y: float = -6.0
+
+
+## Plataforma fija de 0,5 m de grosor con la cara superior en "top_y".
+static func _slab(slab_name: String, center_x: float, size_x: float, size_z: float, top_y: float) -> Dictionary:
+	return {
+		"name": slab_name,
+		"kind": "platform",
+		"position": Vector3(center_x, top_y - PARKOUR_PLATFORM_HEIGHT * 0.5, 0.0),
+		"size": Vector3(size_x, PARKOUR_PLATFORM_HEIGHT, size_z),
+	}
+
+
+## Plataformas fijas. El Bastión es un bloque macizo de muralla.
+static func parkour_a_platforms() -> Array[Dictionary]:
+	var rampart_height: float = RAMPART_TOP_Y - RAMPART_BOTTOM_Y
+	var table: Array[Dictionary] = [
+		_slab("PlataformaCP1", 2.0, 4.0, 4.0, 0.0),
+		_slab("P1", 8.0, 3.0, 3.0, 0.0),
+		_slab("P2", 14.5, 6.0, 6.0, 0.0),
+		_slab("P3", 31.5, 4.0, 4.0, 0.5),
+		{
+			"name": "Bastion",
+			"kind": "platform",
+			"position": Vector3(39.5, RAMPART_BOTTOM_Y + rampart_height * 0.5, 0.0),
+			"size": Vector3(10.0, rampart_height, 4.0),
+		},
+		_slab("Pasarela", 47.5, 6.0, 3.0, RAMPART_TOP_Y),
+	]
+	return table
+
+
+## Frágiles C1 y C2 (tiempos de su escena: 0,7 s hasta caer, 3 s en volver).
+static func parkour_a_crumbling() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{"name": "C1", "position": Vector3(21.0, -PARKOUR_PLATFORM_HEIGHT * 0.5, 0.0), "size": Vector3(3.0, 0.5, 3.0)},
+		{"name": "C2", "position": Vector3(26.0, -PARKOUR_PLATFORM_HEIGHT * 0.5, 0.0), "size": Vector3(3.0, 0.5, 3.0)},
+	]
+	return table
+
+
+## Trampolín T1: 2 × 2, con el borde lejano a ras del borde este de P3.
+static func parkour_a_jump_pads() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "T1",
+			"position": Vector3(32.5, 0.5, 0.0),
+			"size": Vector3(2.0, 0.1, 2.0),
+			"launch_velocity": JUMP_PAD_VELOCITY,
+		},
+	]
+	return table
+
+
+## CP1 al principio y CP2 en el extremo este del Bastión, pasado el péndulo.
+static func parkour_a_checkpoints() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{"name": "CP1", "position": Vector3(2.0, 0.0, 0.0), "yaw_degrees": 0.0},
+		{"name": "CP2", "position": Vector3(43.0, RAMPART_TOP_Y, 0.0), "yaw_degrees": 0.0},
+	]
+	return table
+
+
+## Barredora en el centro de P2 y péndulo sobre el Bastión, oscilando a lo
+## ancho (plano YZ): se cruza en X por una franja de 1,1 m.
+static func parkour_a_hazards() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{"name": "Barredora", "kind": "sweeper", "position": Vector3(14.5, 0.0, 0.0)},
+		{"name": "Pendulo", "kind": "pendulum", "position": Vector3(40.0, RAMPART_TOP_Y, 0.0), "yaw_degrees": 0.0},
+	]
+	return table
+
+
+## Saltos obligatorios del Parkour A. A6 es con trampolín; A7 es continuo.
+static func parkour_a_jumps() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{"name": "A1 CP1 a P1", "gap": 2.5, "rise": 0.0},
+		{"name": "A2 P1 a P2", "gap": 2.0, "rise": 0.0},
+		{"name": "A3 P2 a C1", "gap": 2.0, "rise": 0.0},
+		{"name": "A4 C1 a C2", "gap": 2.0, "rise": 0.0},
+		{"name": "A5 C2 a P3", "gap": 2.0, "rise": 0.5},
+		{"name": "A6 T1 a Bastión (trampolín)", "gap": 1.0, "rise": 3.0, "launch_velocity": JUMP_PAD_VELOCITY},
+		{"name": "A7 Bastión a Pasarela", "gap": 0.0, "rise": 0.0},
+	]
+	return table

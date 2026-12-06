@@ -24,6 +24,10 @@ extends Node3D
 ##   jump_table:             name, gap, rise y, opcional, launch_velocity (salto
 ##                           con trampolín: se valida con esa velocidad vertical
 ##                           y sin el límite de subida "max_rise")
+##   hazard_table:           name, kind ("pendulum"/"sweeper"/"spikes"), position
+##                           (a ras de la cara superior de su plataforma) y,
+##                           opcionales, yaw_degrees y time_offset (peligros que
+##                           devuelven al último checkpoint)
 ##
 ## Las plataformas aceptan "edge_material" opcional; si falta, conservan el
 ## borde de su escena.
@@ -43,6 +47,9 @@ const GENERATED_NAME := "Generated"
 @export var rail_scene: PackedScene = preload("res://prefabs/world/rail.tscn")
 @export var rail_post_scene: PackedScene = preload("res://prefabs/world/rail_post.tscn")
 @export var goal_scene: PackedScene
+@export var pendulum_scene: PackedScene = preload("res://prefabs/world/pendulum.tscn")
+@export var sweeper_scene: PackedScene = preload("res://prefabs/world/sweeper.tscn")
+@export var spike_trap_scene: PackedScene = preload("res://prefabs/world/spike_trap.tscn")
 
 @export_group("Materiales")
 @export var platform_material: Material = preload("res://assets/materials/mat_platform.tres")
@@ -59,6 +66,7 @@ const GENERATED_NAME := "Generated"
 @export var rail_table: Array[Dictionary] = []
 @export var goal_table: Array[Dictionary] = []
 @export var jump_table: Array[Dictionary] = []
+@export var hazard_table: Array[Dictionary] = []
 
 @export_group("Validación")
 @export var run_speed: float = 6.0
@@ -107,6 +115,21 @@ func build() -> void:
 		_spawn_rail(root, data)
 	for data: Dictionary in goal_table:
 		_spawn_goal(root, data)
+	for data: Dictionary in hazard_table:
+		_spawn_hazard(root, data)
+
+
+## Peligros generados por "hazard_table", en su orden.
+func get_hazards() -> Array[Hazard]:
+	var result: Array[Hazard] = []
+	var root: Node = get_node_or_null(GENERATED_NAME)
+	if root == null:
+		return result
+	for data: Dictionary in hazard_table:
+		var node := root.get_node_or_null(String(data.get("name", ""))) as Hazard
+		if node != null:
+			result.append(node)
+	return result
 
 
 func _spawn_platform(parent: Node3D, data: Dictionary) -> void:
@@ -283,6 +306,35 @@ func _spawn_goal(parent: Node3D, data: Dictionary) -> void:
 
 	parent.add_child(goal)
 	_set_owner_recursive(goal)
+
+
+## Peligro (péndulo, barredora o pinchos): conserva los parámetros, materiales
+## y sonidos de su escena; la tabla solo lo coloca, lo gira y lo desfasa.
+func _spawn_hazard(parent: Node3D, data: Dictionary) -> void:
+	var scene: PackedScene = null
+	match String(data.get("kind", "")):
+		"pendulum":
+			scene = pendulum_scene
+		"sweeper":
+			scene = sweeper_scene
+		"spikes":
+			scene = spike_trap_scene
+		_:
+			push_warning("%s: peligro de tipo desconocido '%s'." % [name, data.get("kind", "")])
+	if scene == null:
+		return
+
+	var hazard: Hazard = scene.instantiate() as Hazard
+	if hazard == null:
+		return
+
+	hazard.name = String(data.get("name", "Hazard"))
+	hazard.position = data.get("position", Vector3.ZERO) as Vector3
+	hazard.rotation.y = deg_to_rad(float(data.get("yaw_degrees", 0.0)))
+	hazard.time_offset = float(data.get("time_offset", 0.0))
+
+	parent.add_child(hazard)
+	_set_owner(hazard)
 
 
 ## Comprueba cada salto contra los límites del jugador.
