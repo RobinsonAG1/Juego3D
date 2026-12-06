@@ -67,6 +67,35 @@ static func maze_1_guides() -> Array[Dictionary]:
 	return guides
 
 
+## Laberinto 2 — «El Jardín Alto»: 15 × 11 casillas (45 × 33 m), a Y = 4,5
+## en el nivel ensamblado. La segunda línea empieza con un espacio: es la
+## entrada oeste abierta, que en el nivel continúa la pasarela del Parkour A.
+## S en (1,1) y E en (14,9). Muros bajos W4 (1,2) y W5 (8,7).
+## Con start_at_origin, la Entry queda en (-3, 0, 0) y E en (39, 0, 24).
+const MAZE_2_MAP: String = """###############
+ S    #       #
+#=### # ##### #
+#     #     # #
+# ####### # ###
+#       # #   #
+####### ##### #
+#   #   =     #
+# ### ### ### #
+#         #   E
+###############"""
+
+
+## Guías del Laberinto 2: la S y cada cruce del recorrido andando.
+static func maze_2_guides() -> Array[Dictionary]:
+	var guides: Array[Dictionary] = [
+		{"cell": Vector2i(1, 1), "direction": "EAST", "phase": 1},
+		{"cell": Vector2i(5, 9), "direction": "EAST", "phase": 1},
+		{"cell": Vector2i(13, 7), "direction": "SOUTH", "phase": 1},
+		{"cell": Vector2i(13, 9), "direction": "EAST", "phase": 1},
+	]
+	return guides
+
+
 # ---------------------------------------------------------------------------
 # Utilidades de mapa (andando o saltando muros bajos)
 # ---------------------------------------------------------------------------

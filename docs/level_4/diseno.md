@@ -150,6 +150,14 @@ Laberinto 1 ──► Parkour A ──► CP1 ──► Laberinto 2 ──► Pa
 | W5 | (8, 7) | (21, 0, 18) | 8 pasos |
 
 - Entry: borde oeste `(-4,5, 0,1, 0)`. Exit: (14, 9) → `(39, 0,1, 24)`.
+  *Construido en la Fase 5:* la Entry va en el **centro de la casilla abierta
+  (0, 1), `(-3, 0,1, 0)`**, como en el Laberinto 2 del Nivel 3: el ensamblador
+  la pone 1,5 m después del final de la pasarela, así que el suelo empieza
+  justo donde acaba la pasarela. Con −4,5 quedaría un hueco de 1,5 m sobre el
+  vacío. Por eso las posiciones de §7 desde el Laberinto 2 se corren 1,5 m al
+  oeste.
+- *Medido en la Fase 5:* el recuento automático da 5 callejones: el quinto es
+  la casilla de entrada (0, 1), que en el nivel continúa la pasarela.
 - Guías: (1,1) ESTE · (5,9) ESTE · (13,7) SUR · (13,9) ESTE.
 - El suelo del laberinto está a 4,5 m sobre el vacío: los muros exteriores son
   completos, así que no se puede caer. Sin checkpoint propio (se conserva CP1).
@@ -202,16 +210,16 @@ Coordenadas locales (Y = 0 equivale a Y = 4,5 en el mundo).
 |---|---|---|
 | Maze1 | (0, 0, 0) | (51, 0,1, 30) |
 | ParkourA | (52,5, 0, 30) | (91, 4,6, 30) |
-| Maze2 | (97, 4,5, 30) | (136, 4,6, 54) |
-| ParkourB | (137,5, 4,5, 54) | — |
+| Maze2 | (95,5, 4,5, 30) | (134,5, 4,6, 54) |
+| ParkourB | (136, 4,5, 54) | — |
 
 | Checkpoint | Mundo |
 |---|---|
 | Spawn | (0, 0,1, 0) |
 | CP1 | (83, 4,5, 30) |
-| CP2 | (139,5, 4,5, 54) |
-| CP3 | (168, 8,0, 54) |
-| Meta | (191,5, 13,5, 54) |
+| CP2 | (138, 4,5, 54) |
+| CP3 | (166,5, 8,0, 54) |
+| Meta | (190, 13,5, 54) |
 
 Perfil de altura: Maze1 0 → Parkour A 0 → 3 → 4,5 → Maze2 4,5 →
 Parkour B 4,5 → 7,5 → 8 → 10 → 13 → **13,5**.

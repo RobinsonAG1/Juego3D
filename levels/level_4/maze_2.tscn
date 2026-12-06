@@ -1,0 +1,38 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level_4_maze.gd" id="1_section"]
+[ext_resource type="Script" path="res://scripts/maze_generator.gd" id="2_maze"]
+[ext_resource type="PackedScene" path="res://prefabs/world/beacon.tscn" id="3_beacon"]
+[ext_resource type="Material" path="res://assets/materials/mat_hedge.tres" id="4_wall"]
+[ext_resource type="Material" path="res://assets/materials/mat_floor_path.tres" id="5_floor"]
+[ext_resource type="Material" path="res://assets/materials/mat_hedge_low.tres" id="6_low_wall"]
+[ext_resource type="Material" path="res://assets/materials/mat_arrow.tres" id="7_arrow"]
+
+[node name="Maze2" type="Node3D"]
+script = ExtResource("1_section")
+maze_index = 1
+low_wall_height = 0.8
+wall_material = ExtResource("4_wall")
+floor_material = ExtResource("5_floor")
+phase_1_material = ExtResource("7_arrow")
+low_wall_material = ExtResource("6_low_wall")
+phase_1_light_color = Color(1, 0.95, 0.8, 1)
+
+[node name="Maze" type="Node3D" parent="."]
+script = ExtResource("2_maze")
+cell_size = 3.0
+wall_height = 2.5
+floor_thickness = 0.5
+start_at_origin = true
+generate_floor = true
+beacon_scene = ExtResource("3_beacon")
+wall_material = ExtResource("4_wall")
+floor_material = ExtResource("5_floor")
+
+[node name="Entry" type="Marker3D" parent="."]
+position = Vector3(-3, 0.1, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Exit" type="Marker3D" parent="."]
+position = Vector3(39, 0.1, 24)
+rotation = Vector3(0, -1.5708, 0)
