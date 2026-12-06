@@ -8,10 +8,15 @@ extends Node3D
 ## suben hacia +X local antes de aplicar "yaw_degrees".
 ##
 ## Tablas:
-##   platform_table:   name, position (centro), size, kind ("platform"/"floor")
-##   ramp_table:       name, position (borde bajo), yaw_degrees, run, rise, width, thickness
-##   checkpoint_table: name, position (a ras de suelo), yaw_degrees
-##   jump_table:       name, gap, rise
+##   platform_table:         name, position (centro), size, kind
+##                           ("platform"/"floor"/"wall")
+##   ramp_table:             name, position (borde bajo), yaw_degrees, run, rise, width, thickness
+##   moving_platform_table:  name, position (centro), size, travel, speed, pause_time,
+##                           phase, centered, smooth
+##   checkpoint_table:       name, position (a ras de suelo), yaw_degrees
+##   rail_table:             name, position (centro de la tira), length, yaw_degrees,
+##                           posts, post_height
+##   jump_table:             name, gap, rise
 ##
 ## "Regenerate" reconstruye la sección en el editor.
 
@@ -19,8 +24,12 @@ const GENERATED_NAME := "Generated"
 
 @export_group("Escenas")
 @export var platform_scene: PackedScene = preload("res://prefabs/world/platform.tscn")
+@export var floor_scene: PackedScene = preload("res://prefabs/world/platform.tscn")
 @export var ramp_scene: PackedScene = preload("res://prefabs/world/ramp.tscn")
 @export var checkpoint_scene: PackedScene = preload("res://prefabs/world/checkpoint.tscn")
+@export var moving_platform_scene: PackedScene = preload("res://prefabs/world/moving_platform.tscn")
+@export var rail_scene: PackedScene = preload("res://prefabs/world/rail.tscn")
+@export var rail_post_scene: PackedScene = preload("res://prefabs/world/rail_post.tscn")
 
 @export_group("Materiales")
 @export var platform_material: Material = preload("res://assets/materials/mat_platform.tres")
@@ -30,7 +39,9 @@ const GENERATED_NAME := "Generated"
 @export_group("Tablas")
 @export var platform_table: Array[Dictionary] = []
 @export var ramp_table: Array[Dictionary] = []
+@export var moving_platform_table: Array[Dictionary] = []
 @export var checkpoint_table: Array[Dictionary] = []
+@export var rail_table: Array[Dictionary] = []
 @export var jump_table: Array[Dictionary] = []
 
 @export_group("Validación")
@@ -68,24 +79,29 @@ func build() -> void:
 		_spawn_platform(root, data)
 	for data: Dictionary in ramp_table:
 		_spawn_ramp(root, data)
+	for data: Dictionary in moving_platform_table:
+		_spawn_moving_platform(root, data)
 	for data: Dictionary in checkpoint_table:
 		_spawn_checkpoint(root, data)
+	for data: Dictionary in rail_table:
+		_spawn_rail(root, data)
 
 
 func _spawn_platform(parent: Node3D, data: Dictionary) -> void:
-	if platform_scene == null:
+	var kind: String = String(data.get("kind", "platform"))
+	var use_floor: bool = kind == "floor" or kind == "wall"
+	var scene: PackedScene = floor_scene if use_floor else platform_scene
+	if scene == null:
 		return
 
-	var platform: LevelPlatform = platform_scene.instantiate() as LevelPlatform
+	var platform: LevelPlatform = scene.instantiate() as LevelPlatform
 	if platform == null:
 		return
 
 	platform.name = String(data.get("name", "Platform"))
 	platform.size = data.get("size", Vector3.ONE) as Vector3
 	platform.position = data.get("position", Vector3.ZERO) as Vector3
-
-	var kind: String = String(data.get("kind", "platform"))
-	platform.surface_material = floor_material if kind == "floor" else platform_material
+	platform.surface_material = floor_material if use_floor else platform_material
 
 	parent.add_child(platform)
 	_set_owner_recursive(platform)
@@ -126,6 +142,62 @@ func _spawn_checkpoint(parent: Node3D, data: Dictionary) -> void:
 
 	parent.add_child(checkpoint)
 	_set_owner_recursive(checkpoint)
+
+
+func _spawn_moving_platform(parent: Node3D, data: Dictionary) -> void:
+	if moving_platform_scene == null:
+		return
+
+	var platform: MovingPlatform = moving_platform_scene.instantiate() as MovingPlatform
+	if platform == null:
+		return
+
+	platform.name = String(data.get("name", "MovingPlatform"))
+	platform.size = data.get("size", Vector3.ONE) as Vector3
+	platform.position = data.get("position", Vector3.ZERO) as Vector3
+	platform.travel = data.get("travel", Vector3.ZERO) as Vector3
+	platform.speed = float(data.get("speed", 1.5))
+	platform.pause_time = float(data.get("pause_time", 1.0))
+	platform.phase = float(data.get("phase", 0.0))
+	platform.centered = bool(data.get("centered", false))
+	platform.smooth = bool(data.get("smooth", false))
+	platform.active = bool(data.get("active", true))
+
+	parent.add_child(platform)
+	_set_owner_recursive(platform)
+
+
+## Crea una tira emisiva y, opcionalmente, un poste en cada extremo.
+## El grupo gira con "yaw_degrees"; la tira se estira en su X local.
+func _spawn_rail(parent: Node3D, data: Dictionary) -> void:
+	if rail_scene == null:
+		return
+
+	var length: float = maxf(float(data.get("length", 1.0)), 0.1)
+	var group := Node3D.new()
+	group.name = String(data.get("name", "Rail"))
+	group.position = data.get("position", Vector3.ZERO) as Vector3
+	group.rotation.y = deg_to_rad(float(data.get("yaw_degrees", 0.0)))
+	parent.add_child(group)
+
+	var strip: Node3D = rail_scene.instantiate() as Node3D
+	if strip != null:
+		strip.name = "Strip"
+		strip.scale = Vector3(length, 1.0, 1.0)
+		group.add_child(strip)
+
+	if bool(data.get("posts", true)) and rail_post_scene != null:
+		var post_height: float = maxf(float(data.get("post_height", 1.0)), 0.1)
+		for side: float in [-1.0, 1.0]:
+			var post: Node3D = rail_post_scene.instantiate() as Node3D
+			if post == null:
+				continue
+			post.name = "PostNear" if side < 0.0 else "PostFar"
+			post.position = Vector3(side * length * 0.5, 0.0, 0.0)
+			post.scale = Vector3(1.0, post_height, 1.0)
+			group.add_child(post)
+
+	_set_owner_recursive(group)
 
 
 ## Comprueba cada salto contra los límites del jugador.
