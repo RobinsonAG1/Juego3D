@@ -1,7 +1,9 @@
 # Niveles 3, 4 y 5 — Diseño general
 
 Fecha: 2026-12-05
-Estado: propuesta de diseño. No se ha modificado ninguna escena ni script.
+Estado: construido. Los tres niveles están completos y verificados; ver el
+checklist final de cada uno ([Nivel 3](level_3/fase_8_checklist.md),
+[Nivel 4](level_4/fase_8_checklist.md), [Nivel 5](level_5/fase_8_checklist.md)).
 
 Detalle por nivel:
 

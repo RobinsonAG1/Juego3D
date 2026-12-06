@@ -271,15 +271,18 @@ No existe menú principal, así que el final se resuelve con lo que ya hay:
 
 ## 10. Criterios de aceptación
 
-- [ ] Ningún salto obligatorio supera el 61,1 % ni sube más de 0,6 m sin
+*Comprobados en la Fase 8 sobre el nivel ensamblado
+([fase_8_checklist.md](fase_8_checklist.md)).*
+
+- [x] Ningún salto obligatorio supera el 61,1 % ni sube más de 0,6 m sin
       trampolín.
-- [ ] Cada peligro tiene una ventana segura ≥ 0,9 s y su hitbox no alcanza
+- [x] Cada peligro tiene una ventana segura ≥ 0,9 s y su hitbox no alcanza
       ningún checkpoint ni zona de aterrizaje.
-- [ ] Tocar un peligro reaparece en el checkpoint de ese tramo (CP1–CP6) y
+- [x] Tocar un peligro reaparece en el checkpoint de ese tramo (CP1–CP6) y
       restaura las frágiles; el segundo de invulnerabilidad evita golpes
       dobles.
-- [ ] La palanca es obligatoria aun saltando muros bajos.
-- [ ] El Laberinto 2 se puede cruzar andando (pasando los pinchos) o
+- [x] La palanca es obligatoria aun saltando muros bajos.
+- [x] El Laberinto 2 se puede cruzar andando (pasando los pinchos) o
       saltando el muro bajo (evitándolos).
-- [ ] La meta del Nivel 4 carga el Nivel 5; la Cumbre muestra el mensaje final
+- [x] La meta del Nivel 4 carga el Nivel 5; la Cumbre muestra el mensaje final
       y vuelve al Nivel 1.
