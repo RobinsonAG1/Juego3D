@@ -1,0 +1,103 @@
+@tool
+class_name DecorMural
+extends DecorProp
+## Mural: pictograma en relieve que enseña una mecánica sin texto.
+##
+## Se monta sobre un muro: el origen es el centro del dibujo en la cara del
+## muro y el relieve sobresale 0,05 m hacia +Z. El dibujo cabe en ±0,35 m de
+## alto: montado a 1,95 m ocupa de 1,6 a 2,3 m. Emisión 0,3 como máximo.
+
+enum Pictogram {
+	WALK_TO_DOOR,  ## Figura caminando hacia una puerta.
+	JUMP_GAP,      ## Figura saltando un hueco.
+	PILLAR_LIGHT,  ## Pilar que se enciende (checkpoint).
+}
+
+const DEPTH: float = 0.04
+
+@export var pictogram: Pictogram = Pictogram.WALK_TO_DOOR
+@export_range(0.0, 0.3, 0.01) var relief_energy: float = 0.25
+## Dos tonos más claro que el muro.
+@export var relief_color: Color = Color("#E6E1D2")
+
+var _builder: DecorMeshBuilder
+var _color: Color
+
+
+func _theme_colors() -> Dictionary:
+	return {"relief_color": "trim"}
+
+
+func _build(builder: DecorMeshBuilder, _rng: RandomNumberGenerator) -> void:
+	_builder = builder
+	_color = DecorMeshBuilder.glow(relief_color, relief_energy)
+	# Marco: dos líneas finas arriba y abajo que delimitan el mural.
+	_bar(Vector2(0.0, 0.335), Vector2(1.5, 0.03))
+	_bar(Vector2(0.0, -0.335), Vector2(1.5, 0.03))
+	match pictogram:
+		Pictogram.WALK_TO_DOOR:
+			_figure(Vector2(-0.3, -0.02), 25.0, -25.0, 35.0, -35.0)
+			_arrow(Vector2(0.02, 0.0))
+			# Puerta: dos jambas y un dintel.
+			_bar(Vector2(0.36, -0.05), Vector2(0.05, 0.46))
+			_bar(Vector2(0.62, -0.05), Vector2(0.05, 0.46))
+			_bar(Vector2(0.49, 0.2), Vector2(0.36, 0.05))
+		Pictogram.JUMP_GAP:
+			# Dos bloques con un hueco en medio y la figura en el aire.
+			_bar(Vector2(-0.5, -0.25), Vector2(0.4, 0.1))
+			_bar(Vector2(0.5, -0.25), Vector2(0.4, 0.1))
+			_figure(Vector2(0.0, 0.02), 55.0, -45.0, 130.0, -130.0)
+			for i: int in 3:
+				_disc(Vector2(-0.28 + 0.07 * float(i), -0.02 + 0.05 * float(i)), 0.014)
+		Pictogram.PILLAR_LIGHT:
+			_figure(Vector2(-0.32, -0.02), 12.0, -12.0, 80.0, -20.0)
+			# Pilar con su luz encendida y rayos.
+			_bar(Vector2(0.3, -0.12), Vector2(0.1, 0.34))
+			_bar(Vector2(0.3, -0.29), Vector2(0.22, 0.04))
+			_disc(Vector2(0.3, 0.13), 0.06)
+			for i: int in 5:
+				var angle: float = deg_to_rad(-20.0 + 55.0 * float(i))
+				var direction := Vector2(cos(angle), sin(angle))
+				_limb(Vector2(0.3, 0.13) + direction * 0.09, rad_to_deg(angle), 0.07, 0.02)
+	_builder = null
+
+
+## Figura de palo: cabeza, torso, piernas y brazos (ángulos desde la vertical).
+func _figure(hip: Vector2, leg_a: float, leg_b: float, arm_a: float, arm_b: float) -> void:
+	_bar(hip + Vector2(0.0, 0.1), Vector2(0.06, 0.2))
+	_disc(hip + Vector2(0.0, 0.26), 0.05)
+	_limb(hip, -90.0 + leg_a, 0.2, 0.04)
+	_limb(hip, -90.0 + leg_b, 0.2, 0.04)
+	var shoulder: Vector2 = hip + Vector2(0.0, 0.17)
+	_limb(shoulder, -90.0 + arm_a, 0.15, 0.03)
+	_limb(shoulder, -90.0 + arm_b, 0.15, 0.03)
+
+
+func _arrow(center: Vector2) -> void:
+	_bar(center, Vector2(0.16, 0.025))
+	_limb(center + Vector2(0.08, 0.0), 145.0, 0.07, 0.025)
+	_limb(center + Vector2(0.08, 0.0), -145.0, 0.07, 0.025)
+
+
+func _bar(center: Vector2, size: Vector2) -> void:
+	_builder.box(
+		DecorMeshBuilder.xf(Vector3(center.x, center.y, DEPTH * 0.5)), Vector3(size.x, size.y, DEPTH),
+		_color, DecorMeshBuilder.SURFACE_EMISSIVE
+	)
+
+
+## Segmento que nace en "from" con el ángulo dado (0° = +X, 90° = arriba).
+func _limb(from: Vector2, angle_degrees: float, length: float, thickness: float) -> void:
+	var angle: float = deg_to_rad(angle_degrees)
+	var center: Vector2 = from + Vector2(cos(angle), sin(angle)) * length * 0.5
+	_builder.box(
+		DecorMeshBuilder.xf(Vector3(center.x, center.y, DEPTH * 0.5), Vector3(0.0, 0.0, angle_degrees)),
+		Vector3(length, thickness, DEPTH), _color, DecorMeshBuilder.SURFACE_EMISSIVE
+	)
+
+
+func _disc(center: Vector2, disc_radius: float) -> void:
+	_builder.cylinder(
+		DecorMeshBuilder.xf(Vector3(center.x, center.y, 0.0), Vector3(90.0, 0.0, 0.0)),
+		disc_radius, disc_radius, DEPTH, 8, _color, DecorMeshBuilder.SURFACE_EMISSIVE
+	)
