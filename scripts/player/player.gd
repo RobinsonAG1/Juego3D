@@ -6,6 +6,10 @@ extends CharacterBody3D
 ## Movimiento relativo a la cámara + salto con "coyote time" y "jump buffer".
 ## El origen del nodo está a los pies del personaje.
 ##
+## El aspecto es el explorador (ExplorerModel) que cuelga de "Visual". Este
+## script solo le pasa la velocidad en cada paso y le avisa del checkpoint,
+## de la meta y de la invulnerabilidad: la colisión no depende de él.
+##
 ## Valores por defecto (validados para el Nivel 1):
 ##   Velocidad al correr ....... 6.0 m/s
 ##   Altura de salto ........... 1.28 m
@@ -32,7 +36,14 @@ extends CharacterBody3D
 @export_range(0.0, 0.5, 0.01) var launch_lock_time: float = 0.15
 
 @onready var camera_pivot: Node3D = $CameraPivot
+## Tras aparecer en un nivel se ignoran los checkpoints durante este tiempo,
+## para que el checkpoint inicial no dispare el saltito de alegría.
+const CHECKPOINT_CHEER_DELAY: float = 0.5
+
 @onready var visual: Node3D = $Visual
+@onready var model: ExplorerModel = get_node_or_null("Visual/Explorer") as ExplorerModel
+
+var _age: float = 0.0
 
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
@@ -41,6 +52,7 @@ var _launch_lock_timer: float = 0.0
 
 func _ready() -> void:
 	floor_snap_length = 0.3
+	GameManager.checkpoint_activated.connect(_on_checkpoint_activated)
 
 
 func _physics_process(delta: float) -> void:
@@ -50,6 +62,7 @@ func _physics_process(delta: float) -> void:
 	_move_horizontally(delta)
 	_face_movement(delta)
 	move_and_slide()
+	_update_model(delta)
 
 
 ## Impulso vertical externo (trampolín). Conserva la velocidad horizontal.
@@ -66,6 +79,29 @@ func launch(vertical_velocity: float) -> void:
 ## true durante el bloqueo de salto que sigue a launch().
 func is_launch_locked() -> bool:
 	return _launch_lock_timer > 0.0
+
+
+## Celebración de la meta final: salta con los brazos arriba durante
+## "duration" segundos. La llama la meta al tocarla.
+func celebrate(duration: float = 1.5) -> void:
+	if model != null:
+		model.play_celebrate(maxi(roundi(duration / model.celebrate_hop_time), 1))
+
+
+## Pasa al modelo lo que acaba de ocurrir en este paso de física.
+func _update_model(delta: float) -> void:
+	_age += delta
+	if model == null:
+		return
+	model.update_visual(delta, Vector2(velocity.x, velocity.z).length(), velocity.y, is_on_floor())
+	var invulnerable: bool = GameManager.is_invulnerable()
+	if model.is_ghost() != invulnerable:
+		model.set_ghost(invulnerable)
+
+
+func _on_checkpoint_activated(_checkpoint_position: Vector3) -> void:
+	if model != null and _age >= CHECKPOINT_CHEER_DELAY:
+		model.play_checkpoint()
 
 
 func _update_jump_timers(delta: float) -> void:

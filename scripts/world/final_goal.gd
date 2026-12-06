@@ -36,6 +36,8 @@ func _on_body_entered(body: Node3D) -> void:
 		_burst.emitting = true
 
 	GameManager.show_message(final_message, message_duration)
+	if body.has_method("celebrate"):
+		body.call("celebrate", return_delay)
 	completed.emit()
 
 	if return_delay > 0.0:
