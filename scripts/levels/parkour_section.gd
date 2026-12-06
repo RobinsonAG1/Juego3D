@@ -13,6 +13,8 @@ extends Node3D
 ##   ramp_table:             name, position (borde bajo), yaw_degrees, run, rise, width, thickness
 ##   moving_platform_table:  name, position (centro), size, travel, speed, pause_time,
 ##                           phase, centered, smooth
+##   crumbling_table:        name, position (centro), size y, opcionales,
+##                           collapse_delay y respawn_time (plataformas frágiles)
 ##   checkpoint_table:       name, position (a ras de suelo), yaw_degrees
 ##   rail_table:             name, position (centro de la tira), length, yaw_degrees,
 ##                           posts, post_height
@@ -32,6 +34,7 @@ const GENERATED_NAME := "Generated"
 @export var ramp_scene: PackedScene = preload("res://prefabs/world/ramp.tscn")
 @export var checkpoint_scene: PackedScene = preload("res://prefabs/world/checkpoint.tscn")
 @export var moving_platform_scene: PackedScene = preload("res://prefabs/world/moving_platform.tscn")
+@export var crumbling_platform_scene: PackedScene = preload("res://prefabs/world/crumbling_platform.tscn")
 @export var rail_scene: PackedScene = preload("res://prefabs/world/rail.tscn")
 @export var rail_post_scene: PackedScene = preload("res://prefabs/world/rail_post.tscn")
 @export var goal_scene: PackedScene
@@ -45,6 +48,7 @@ const GENERATED_NAME := "Generated"
 @export var platform_table: Array[Dictionary] = []
 @export var ramp_table: Array[Dictionary] = []
 @export var moving_platform_table: Array[Dictionary] = []
+@export var crumbling_table: Array[Dictionary] = []
 @export var checkpoint_table: Array[Dictionary] = []
 @export var rail_table: Array[Dictionary] = []
 @export var goal_table: Array[Dictionary] = []
@@ -87,6 +91,8 @@ func build() -> void:
 		_spawn_ramp(root, data)
 	for data: Dictionary in moving_platform_table:
 		_spawn_moving_platform(root, data)
+	for data: Dictionary in crumbling_table:
+		_spawn_crumbling_platform(root, data)
 	for data: Dictionary in checkpoint_table:
 		_spawn_checkpoint(root, data)
 	for data: Dictionary in rail_table:
@@ -173,6 +179,28 @@ func _spawn_moving_platform(parent: Node3D, data: Dictionary) -> void:
 	platform.centered = bool(data.get("centered", false))
 	platform.smooth = bool(data.get("smooth", false))
 	platform.active = bool(data.get("active", true))
+
+	parent.add_child(platform)
+	_set_owner_recursive(platform)
+
+
+## Plataforma frágil: conserva los materiales y tiempos de su escena salvo
+## que la tabla indique "collapse_delay" o "respawn_time".
+func _spawn_crumbling_platform(parent: Node3D, data: Dictionary) -> void:
+	if crumbling_platform_scene == null:
+		return
+
+	var platform: CrumblingPlatform = crumbling_platform_scene.instantiate() as CrumblingPlatform
+	if platform == null:
+		return
+
+	platform.name = String(data.get("name", "Crumbling"))
+	platform.size = data.get("size", Vector3(3.0, 0.5, 3.0)) as Vector3
+	platform.position = data.get("position", Vector3.ZERO) as Vector3
+	if data.has("collapse_delay"):
+		platform.collapse_delay = float(data.collapse_delay)
+	if data.has("respawn_time"):
+		platform.respawn_time = float(data.respawn_time)
 
 	parent.add_child(platform)
 	_set_owner_recursive(platform)

@@ -44,8 +44,8 @@ Nivel 1 ──meta──▶ Nivel 2
 | Saltos obligatorios ≤ 49 % del alcance en llano | **Cumplido** | Peor hueco 2,0 m = 48,9 % (Fase 8). |
 | Subidas ≤ 0,6 m | **Cumplido** | Única subida: B4 con +0,5 m (Fases 4, 6 y 8). |
 | Saltos posibles con la móvil en pausa | **Cumplido** | Pausas de 0,75–1,0 s frente a 0,68 s de salto (Fase 8). |
-| Caer en Parkour A no penaliza | **Cumplido** | Foso sólido a `Y = −2`, sin respawn; el jugador queda en el foso y vuelve por la rampa (Fase 8). |
-| El foso no permite salir caminando ni saltando a P2/P3 | **Cumplido** | Desnivel de 2 m > altura de salto de 1,28 m (Fase 8); la rampa solo sube al pad inicial. |
+| Caer en Parkour A no penaliza | **Cumplido** | Foso sólido a `Y = −2,5`, sin respawn; un Player real cae, sube la rampa y vuelve al pad (Fase 8, corregido el 2026-12-05: antes la rampa no se alcanzaba desde el foso). |
+| El foso no permite salir caminando ni saltando a P2/P3 | **Cumplido** | Desnivel de 2,5 m > altura de salto de 1,28 m (Fase 8); la rampa solo sube al pad inicial. |
 | Caer en Parkour B respawnea en CP2/CP3 en menos de 5 s | **Cumplido** | Respawn real desde la KillZone local; posición exacta en CP2 y CP3 (Fase 8). |
 | Cambiar una medida en `level_2_data.gd` reconstruye sin tocar la lógica | **Cumplido** | Las secciones leen mapas, plataformas, móviles, rieles, checkpoints y saltos de `Level2Data`; la lógica no contiene coordenadas fijas (Fases 3–7). |
 | Checkpoints con feedback visual y sonoro | **Cumplido** | CP1, CP2 y CP3 tienen luz, partículas, sonido y reproductor (Fases 4, 6 y 8). |
@@ -72,7 +72,8 @@ Se comprobó:
 - **KillZones:** exactamente tres (global, seguridad A y local B), con sus
   posiciones, tamaños, capa 4 y máscara 2.
 - **Foso A:** un rayo bajo el hueco del pad encuentra el suelo recuperable a
-  `Y = −2`; el jugador cae y se queda en el foso sin respawn.
+  `Y = −2,5`; el jugador cae y se queda en el foso sin respawn, y después
+  camina hasta la rampa, sube a la repisa y vuelve al pad.
 - **Vacío B:** rayos en los seis huecos (B1–B6) no encuentran ningún cuerpo,
   confirmando que es vacío real.
 - **Respawn:** entrar en la KillZone local de Parkour B reaparece en CP2 y en

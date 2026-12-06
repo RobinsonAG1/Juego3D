@@ -29,6 +29,10 @@ func _ready() -> void:
 	await _test_test_scene()
 	await _test_section()
 
+	# Deja que el servidor de audio suelte los sonidos de la palanca y el
+	# rastrillo antes de salir (si no, a veces avisa de recursos en uso).
+	await get_tree().create_timer(0.3).timeout
+
 	print("RESULTADO NIVEL 3 FASE 3: %d comprobaciones, %d fallos" % [_checks, _failures])
 	get_tree().quit(1 if _failures > 0 else 0)
 

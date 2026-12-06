@@ -19,6 +19,20 @@ const FLOOR_THICKNESS: float = 0.5
 const LEVER_SYMBOL: String = "L"
 const GATE_SYMBOL: String = "D"
 
+const PARKOUR_PLATFORM_HEIGHT: float = 0.5
+const PARKOUR_TOP_Y: float = 0.0
+const PARKOUR_CENTER_Y: float = -0.25
+## Foso a 2,5 m: el jugador (1,8 m) cabe debajo de las plataformas (0,5 m de
+## grosor), así una frágil que se restaura nunca lo atrapa, y no puede salir
+## saltando (altura de salto 1,28 m).
+const PIT_TOP_Y: float = -2.5
+const PIT_CENTER_Y: float = -2.75
+const PIT_WALL_CENTER_Y: float = -1.25
+const PIT_WALL_HEIGHT: float = 2.5
+
+## Tamaño de las plataformas frágiles: 3 × 3 m, como las del diseño.
+const CRUMBLING_SIZE: Vector3 = Vector3(3.0, 0.5, 3.0)
+
 ## Laberinto 1 — «La Galería de las Vagonetas»: 19 × 13 casillas (57 × 39 m).
 ## S en (1,1), palanca en (3,7), rastrillo en (10,9) y E en (18,11).
 ## Con start_at_origin, E queda en (51, 0, 30).
@@ -198,3 +212,137 @@ static func step_direction(from: Vector2i, to: Vector2i) -> String:
 	if delta == Vector2i.UP:
 		return "NORTH"
 	return ""
+
+
+# ---------------------------------------------------------------------------
+# Parkour A — «El Puente de Cuarzo» (foso recuperable)
+# ---------------------------------------------------------------------------
+# Coordenadas locales: Entry en X = 0, línea central Z = 0. Todas las
+# plataformas tienen la cara superior en Y = 0. El foso queda a Y = -2,5 bajo
+# X ∈ [0, 35]; se sale de él por una rampa que sube hacia el oeste hasta la
+# repisa del Pad.
+#
+# Recorrido en X: Pad [0, 4] · C1 [5,5, 8,5] · C2 [10, 13] · P2 [15, 19] ·
+# C3 [21, 24] · C4 [26, 29] · P3 [31, 35] · Pasarela [35, 41].
+
+## Plataformas fijas, foso, repisa y paredes de contención.
+static func parkour_a_platforms() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "Pad",
+			"kind": "platform",
+			"position": Vector3(2.0, PARKOUR_CENTER_Y, 0.0),
+			"size": Vector3(4.0, PARKOUR_PLATFORM_HEIGHT, 4.0),
+		},
+		{
+			"name": "P2",
+			"kind": "platform",
+			"position": Vector3(17.0, PARKOUR_CENTER_Y, 0.0),
+			"size": Vector3(4.0, PARKOUR_PLATFORM_HEIGHT, 4.0),
+		},
+		{
+			"name": "P3",
+			"kind": "platform",
+			"position": Vector3(33.0, PARKOUR_CENTER_Y, 0.0),
+			"size": Vector3(4.0, PARKOUR_PLATFORM_HEIGHT, 4.0),
+		},
+		{
+			"name": "Pasarela",
+			"kind": "platform",
+			"position": Vector3(38.0, PARKOUR_CENTER_Y, 0.0),
+			"size": Vector3(6.0, PARKOUR_PLATFORM_HEIGHT, 3.0),
+		},
+		{
+			"name": "Repisa",
+			"kind": "platform",
+			"position": Vector3(2.0, PARKOUR_CENTER_Y, 3.5),
+			"size": Vector3(4.0, PARKOUR_PLATFORM_HEIGHT, 3.0),
+		},
+		{
+			"name": "Foso",
+			"kind": "floor",
+			"position": Vector3(17.5, PIT_CENTER_Y, 0.0),
+			"size": Vector3(35.0, 0.5, 12.0),
+		},
+		{
+			"name": "ParedNorte",
+			"kind": "wall",
+			"position": Vector3(17.5, PIT_WALL_CENTER_Y, -6.25),
+			"size": Vector3(35.5, PIT_WALL_HEIGHT, 0.5),
+		},
+		{
+			"name": "ParedSur",
+			"kind": "wall",
+			"position": Vector3(17.5, PIT_WALL_CENTER_Y, 6.25),
+			"size": Vector3(35.5, PIT_WALL_HEIGHT, 0.5),
+		},
+		{
+			"name": "ParedEste",
+			"kind": "wall",
+			"position": Vector3(35.25, PIT_WALL_CENTER_Y, 0.0),
+			"size": Vector3(0.5, PIT_WALL_HEIGHT, 12.5),
+		},
+		{
+			"name": "ParedOeste",
+			"kind": "wall",
+			"position": Vector3(-0.25, PIT_WALL_CENTER_Y, 0.0),
+			"size": Vector3(0.5, PIT_WALL_HEIGHT, 12.5),
+		},
+	]
+	return table
+
+
+## Rampa de regreso: arranca en el suelo del foso (X = 9,5) y sube hacia el
+## oeste (yaw 180) hasta el borde este de la repisa (X = 4, Y = 0).
+## Pendiente atan(2,5 / 5,5) = 24,4°.
+static func parkour_a_ramps() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "RampaFoso",
+			"position": Vector3(9.5, PIT_TOP_Y, 3.5),
+			"yaw_degrees": 180.0,
+			"run": 5.5,
+			"rise": 2.5,
+			"width": 3.0,
+			"thickness": 0.4,
+		},
+	]
+	return table
+
+
+## Plataformas frágiles: dos parejas separadas por P2. Usan los tiempos del
+## prefab (caen a los 0,7 s y vuelven a los 3 s).
+static func parkour_a_crumbling() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{"name": "C1", "position": Vector3(7.0, PARKOUR_CENTER_Y, 0.0), "size": CRUMBLING_SIZE},
+		{"name": "C2", "position": Vector3(11.5, PARKOUR_CENTER_Y, 0.0), "size": CRUMBLING_SIZE},
+		{"name": "C3", "position": Vector3(22.5, PARKOUR_CENTER_Y, 0.0), "size": CRUMBLING_SIZE},
+		{"name": "C4", "position": Vector3(27.5, PARKOUR_CENTER_Y, 0.0), "size": CRUMBLING_SIZE},
+	]
+	return table
+
+
+## CP1 en el centro de P3, una plataforma fija.
+static func parkour_a_checkpoints() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "CP1",
+			"position": Vector3(33.0, PARKOUR_TOP_Y, 0.0),
+			"yaw_degrees": 0.0,
+		},
+	]
+	return table
+
+
+## Saltos obligatorios del Parkour A. A7 es continuo (hueco 0).
+static func parkour_a_jumps() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{"name": "A1 Pad a C1", "gap": 1.5, "rise": 0.0},
+		{"name": "A2 C1 a C2", "gap": 1.5, "rise": 0.0},
+		{"name": "A3 C2 a P2", "gap": 2.0, "rise": 0.0},
+		{"name": "A4 P2 a C3", "gap": 2.0, "rise": 0.0},
+		{"name": "A5 C3 a C4", "gap": 2.0, "rise": 0.0},
+		{"name": "A6 C4 a P3", "gap": 2.0, "rise": 0.0},
+		{"name": "A7 P3 a pasarela", "gap": 0.0, "rise": 0.0},
+	]
+	return table

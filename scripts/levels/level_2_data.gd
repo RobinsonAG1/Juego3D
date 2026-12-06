@@ -15,8 +15,12 @@ const FLOOR_THICKNESS: float = 0.5
 const PARKOUR_PLATFORM_HEIGHT: float = 0.5
 const PARKOUR_TOP_Y: float = 0.0
 const PARKOUR_CENTER_Y: float = -0.25
-const PIT_TOP_Y: float = -2.0
-const PIT_CENTER_Y: float = -2.25
+## Foso a 2,5 m: el jugador (1,8 m) cabe debajo de las plataformas (0,5 m de
+## grosor) y no puede salir saltando (altura de salto 1,28 m).
+const PIT_TOP_Y: float = -2.5
+const PIT_CENTER_Y: float = -2.75
+const PIT_WALL_CENTER_Y: float = -1.25
+const PIT_WALL_HEIGHT: float = 2.5
 
 ## Borde dorado de la plataforma META.
 const GOAL_EDGE_MATERIAL: Material = preload("res://assets/materials/mat_goal.tres")
@@ -204,7 +208,8 @@ static func cell_to_local(cell: Vector2i, start: Vector2i, cell_size: float = CE
 # Parkour A
 # ---------------------------------------------------------------------------
 # Coordenadas locales: Entry en X = 0, línea central Z = 0. Todas las
-# plataformas tienen la cara superior en Y = 0. El foso queda a Y = -2.
+# plataformas tienen la cara superior en Y = 0. El foso queda a Y = -2,5 y se
+# sale de él por una rampa que sube hacia el oeste hasta la repisa del pad.
 
 ## Plataformas fijas, foso, repisa y paredes de contención.
 ## kind: "platform" (borde naranja), "floor" (material de foso, sin borde),
@@ -238,8 +243,8 @@ static func parkour_a_platforms() -> Array[Dictionary]:
 		{
 			"name": "Repisa",
 			"kind": "platform",
-			"position": Vector3(2.0, PARKOUR_CENTER_Y, 3.0),
-			"size": Vector3(4.0, PARKOUR_PLATFORM_HEIGHT, 2.0),
+			"position": Vector3(2.0, PARKOUR_CENTER_Y, 3.5),
+			"size": Vector3(4.0, PARKOUR_PLATFORM_HEIGHT, 3.0),
 		},
 		{
 			"name": "Foso",
@@ -248,67 +253,44 @@ static func parkour_a_platforms() -> Array[Dictionary]:
 			"size": Vector3(29.0, 0.5, 12.0),
 		},
 		{
-			"name": "FosoRampa",
-			"kind": "floor",
-			"position": Vector3(2.0, PIT_CENTER_Y, 7.75),
-			"size": Vector3(4.0, 0.5, 3.5),
-		},
-		{
 			"name": "ParedNorte",
 			"kind": "wall",
-			"position": Vector3(14.5, -1.0, -6.25),
-			"size": Vector3(29.5, 2.0, 0.5),
+			"position": Vector3(14.5, PIT_WALL_CENTER_Y, -6.25),
+			"size": Vector3(29.5, PIT_WALL_HEIGHT, 0.5),
 		},
 		{
 			"name": "ParedEste",
 			"kind": "wall",
-			"position": Vector3(29.25, -1.0, 0.0),
-			"size": Vector3(0.5, 2.0, 12.5),
+			"position": Vector3(29.25, PIT_WALL_CENTER_Y, 0.0),
+			"size": Vector3(0.5, PIT_WALL_HEIGHT, 12.5),
 		},
 		{
 			"name": "ParedOeste",
 			"kind": "wall",
-			"position": Vector3(-0.25, -1.0, 0.0),
-			"size": Vector3(0.5, 2.0, 12.5),
+			"position": Vector3(-0.25, PIT_WALL_CENTER_Y, 0.0),
+			"size": Vector3(0.5, PIT_WALL_HEIGHT, 12.5),
 		},
 		{
 			"name": "ParedSur",
 			"kind": "wall",
-			"position": Vector3(16.5, -1.0, 6.25),
-			"size": Vector3(25.0, 2.0, 0.5),
-		},
-		{
-			"name": "ParedRampaSur",
-			"kind": "wall",
-			"position": Vector3(2.0, -1.0, 9.75),
-			"size": Vector3(4.5, 2.0, 0.5),
-		},
-		{
-			"name": "ParedRampaOeste",
-			"kind": "wall",
-			"position": Vector3(-0.25, -1.0, 7.75),
-			"size": Vector3(0.5, 2.0, 4.0),
-		},
-		{
-			"name": "ParedRampaEste",
-			"kind": "wall",
-			"position": Vector3(4.25, -1.0, 7.75),
-			"size": Vector3(0.5, 2.0, 4.0),
+			"position": Vector3(14.5, PIT_WALL_CENTER_Y, 6.25),
+			"size": Vector3(29.5, PIT_WALL_HEIGHT, 0.5),
 		},
 	]
 	return table
 
 
-## Rampa de regreso desde el foso a la repisa del pad inicial.
-## Sube hacia -Z (yaw 90): borde bajo en Z = 8,5 y borde alto en Z = 4,0.
+## Rampa de regreso dentro del foso: arranca en el suelo (X = 9,5) y sube
+## hacia el oeste (yaw 180) hasta el borde este de la repisa (X = 4, Y = 0).
+## Pendiente atan(2,5 / 5,5) = 24,4°. Ocupa Z ∈ [2, 5], fuera del paso de M1.
 static func parkour_a_ramps() -> Array[Dictionary]:
 	var table: Array[Dictionary] = [
 		{
 			"name": "RampaFoso",
-			"position": Vector3(2.0, PIT_TOP_Y, 8.5),
-			"yaw_degrees": 90.0,
-			"run": 4.5,
-			"rise": 2.0,
+			"position": Vector3(9.5, PIT_TOP_Y, 3.5),
+			"yaw_degrees": 180.0,
+			"run": 5.5,
+			"rise": 2.5,
 			"width": 3.0,
 			"thickness": 0.4,
 		},

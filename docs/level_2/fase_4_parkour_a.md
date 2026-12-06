@@ -40,7 +40,8 @@ se pueden hacer con la plataforma móvil en pausa.
 ## 3. Geometría
 
 Coordenadas locales: Entry en X = 0, línea central Z = 0. La cara superior de
-todas las plataformas queda en Y = 0; el foso está a Y = −2.
+todas las plataformas queda en Y = 0; el foso está a Y = −2,5 (corregido el
+2026-12-05; ver §8).
 
 | Elemento | Tamaño X × Z | Centro X | Centro Z | Superficie | Borde |
 |---|---|---:|---:|---:|---|
@@ -50,9 +51,8 @@ todas las plataformas queda en Y = 0; el foso está a Y = −2.
 | M2 (lateral) | 3 × 4 | 21,5 | 0 | Y = 0 | Violeta |
 | P3 + CP1 | 4 × 4 | 27 | 0 | Y = 0 | Naranja |
 | Pasarela | 6 × 3 | 32 | 0 | Y = 0 | Naranja |
-| Repisa de la rampa | 4 × 2 | 2 | 3 | Y = 0 | Naranja |
-| Foso | 29 × 12 | 14,5 | 0 | Y = −2 | Sin borde |
-| Foso de la rampa | 4 × 3,5 | 2 | 7,75 | Y = −2 | Sin borde |
+| Repisa de la rampa | 4 × 3 | 2 | 3,5 | Y = 0 | Naranja |
+| Foso | 29 × 12 | 14,5 | 0 | Y = −2,5 | Sin borde |
 
 - **Entry:** (0, 0,1, 0). **Exit:** (35, 0,1, 0).
 - **P3 y pasarela son continuas:** P3 termina en X = 29 y la pasarela empieza
@@ -60,8 +60,8 @@ todas las plataformas queda en Y = 0; el foso está a Y = −2.
 - **CP1:** en el centro exacto de P3, (27, 0, 0). Usa la variante del Nivel 2
   con luz, partículas y sonido; el respawn sigue usando el `global_transform`
   del checkpoint.
-- **Foso:** suelo sólido de X = 0 a 29, Z ±6, con paredes de contención de 2 m
-  (de Y = −2 a Y = 0). La única salida del foso es la rampa del inicio.
+- **Foso:** suelo sólido de X = 0 a 29, Z ±6, con paredes de contención de
+  2,5 m (de Y = −2,5 a Y = 0). La única salida del foso es la rampa del inicio.
 
 ## 4. Saltos
 
@@ -84,11 +84,14 @@ todas las plataformas queda en Y = 0; el foso está a Y = −2.
 
 ## 5. Foso, rampa y rieles
 
-- **Rampa:** 3 m de ancho, `run = 4,5 m`, `rise = 2,0 m`, pendiente de 24,0°
-  (límite 25°). Baja desde la repisa (Z = 4, Y = 0) hasta el foso (Z = 8,5,
-  Y = −2) con yaw 90°.
-- **Repisa:** 4 × 2 m pegada al lado +Z del pad inicial. La rampa solo conecta
+- **Rampa:** 3 m de ancho, `run = 5,5 m`, `rise = 2,5 m`, pendiente de 24,4°
+  (límite 25°). Está dentro del foso: arranca en `(9,5, −2,5, 3,5)` y sube
+  hacia el oeste (yaw 180°) hasta el borde este de la repisa (X = 4, Y = 0).
+  Ocupa Z ∈ [2, 5], fuera del paso de M1 (Z ≤ 1,5).
+- **Repisa:** 4 × 3 m pegada al lado +Z del pad inicial. La rampa solo conecta
   con el inicio; desde el foso no se puede subir a P2, P3 ni a la pasarela.
+  Desde la parte alta de la rampa sí se puede saltar a M1, que es el siguiente
+  paso del recorrido.
 - **Rieles:** una tira emisiva en el suelo del foso bajo la trayectoria de M1
   (X = 7 a 11) y de M2 (Z = −2 a 2), con un poste de 1 m en cada extremo.
   Son decorativos y no tienen colisión.
@@ -143,3 +146,29 @@ Además:
 - El Laberinto 2 es la siguiente sección: mapa de 11 × 7, entrada abierta en la
   segunda fila y CP2 después de su salida.
 - La meta del Nivel 2 y el ensamblado final se reservan para las fases 7–8.
+
+## 8. Corrección del foso (2026-12-05)
+
+Al construir el Parkour A del Nivel 3 se detectó que el foso original no tenía
+salida. Una sonda con un Player real lo confirmó:
+
+- Con el foso a −2 m y plataformas de 0,5 m quedaban 1,5 m libres bajo ellas;
+  el jugador mide 1,8 m y no podía pasar bajo el Pad.
+- El borde bajo de la rampa (Z = 8,5) estaba en un pasillo cuya única entrada
+  quedaba debajo de la propia rampa. El jugador se detenía en Z = 5,36.
+
+Como el Parkour A no tiene KillZone de muerte, quien caía al foso no podía
+seguir jugando. Cambios en `level_2_data.gd`:
+
+- `PIT_TOP_Y = −2,5` (y `PIT_CENTER_Y`, `PIT_WALL_CENTER_Y`, `PIT_WALL_HEIGHT`).
+  Quedan 2,0 m libres bajo las plataformas, así que el jugador también pasa
+  bajo M1 sin que lo empuje. Sigue sin poder salir saltando (1,28 m).
+- Rampa nueva dentro del foso (ver §5) y repisa de 4 × 3 m.
+- Se eliminan `FosoRampa` y las paredes `ParedRampaSur/Oeste/Este`; la pared
+  sur cubre ahora los 29 m del foso.
+- Los rieles bajan con el suelo del foso (Y = −2,45).
+
+Verificación: la Fase 4 y el checklist de la Fase 8 hacen ahora que un Player
+real caiga al foso, camine hasta el pie de la rampa, la suba hasta la repisa y
+vuelva al pad sin respawn. Ambas pasan con 0 fallos.
+

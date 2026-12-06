@@ -66,8 +66,8 @@ func _test_acceptance_data() -> void:
 	_check("Datos: camino Maze1", not Level2Data.solve_map(rows_1).is_empty())
 	_check("Datos: camino Maze2", not Level2Data.solve_map(rows_2).is_empty())
 
-	# El foso de Parkour A está 2 m por debajo de las plataformas: no se puede
-	# salir de él saltando; solo por la rampa del inicio.
+	# El foso de Parkour A está 2,5 m por debajo de las plataformas: no se
+	# puede salir de él saltando; solo por la rampa del inicio.
 	_check("Datos: el foso exige rampa", absf(Level2Data.PIT_TOP_Y) > max_height)
 
 
@@ -248,7 +248,7 @@ func _check_voids(level: Node3D, player: Player) -> void:
 	_check("Vacío: el foso de A tiene suelo", not pit_hit.is_empty())
 	if not pit_hit.is_empty():
 		var pit_position: Vector3 = pit_hit["position"]
-		_check_float("Vacío: foso de A a Y = −2", pit_position.y, -2.0, 0.05)
+		_check_float("Vacío: foso de A a Y = −2,5", pit_position.y, Level2Data.PIT_TOP_Y, 0.05)
 
 	for i: int in GAP_MIDPOINTS_B.size():
 		var point: Vector3 = parkour_b.global_position \
@@ -274,11 +274,68 @@ func _test_pit_fall(level: Node3D, player: Player) -> void:
 		await get_tree().physics_frame
 
 	_check("Foso A: el jugador queda en el foso",
-		player.global_position.y < -1.8 and player.global_position.y > -2.2,
+		absf(player.global_position.y - (parkour_a.global_position.y + Level2Data.PIT_TOP_Y)) < 0.1,
 		str(player.global_position))
 	_check("Foso A: no hay respawn automático",
 		player.global_position.distance_to(cp1.global_position) > 2.0,
 		str(player.global_position))
+	await _escape_pit(player, parkour_a.global_position, "Foso A")
+
+
+## Camina en la dirección del mundo indicada usando la acción de movimiento que
+## mejor se alinea con la cámara del Player. Devuelve true si se cumple done.
+func _walk_toward(player: Player, world_dir: Vector3, done: Callable,
+		max_seconds: float) -> bool:
+	var basis: Basis = player.camera_pivot.global_transform.basis
+	var options: Dictionary = {
+		"move_forward": -basis.z,
+		"move_back": basis.z,
+		"move_right": basis.x,
+		"move_left": -basis.x,
+	}
+	var best_action: String = ""
+	var best_dot: float = -INF
+	for action: String in options:
+		var dir: Vector3 = options[action]
+		dir.y = 0.0
+		var dot: float = dir.normalized().dot(world_dir.normalized())
+		if dot > best_dot:
+			best_dot = dot
+			best_action = action
+	Input.action_press(best_action)
+	var ok: bool = false
+	for frame: int in int(max_seconds * Engine.physics_ticks_per_second):
+		await get_tree().physics_frame
+		if done.call():
+			ok = true
+			break
+	Input.action_release(best_action)
+	for i: int in 15:
+		await get_tree().physics_frame
+	return ok
+
+
+## Desde el foso de Parkour A: hacia el este hasta pasar el pie de la rampa,
+## al sur hasta su carril, subida hacia el oeste y vuelta al pad.
+## origin es la posición global de la sección.
+func _escape_pit(player: Player, origin: Vector3, label: String) -> void:
+	var local := func() -> Vector3: return player.global_position - origin
+	var east: bool = await _walk_toward(player, Vector3.RIGHT,
+		func() -> bool: return local.call().x >= 10.4, 4.0)
+	_check("%s: camina por el foso hasta el pie de la rampa" % label, east,
+		str(local.call()))
+	var south: bool = await _walk_toward(player, Vector3.BACK,
+		func() -> bool: return local.call().z >= 3.5, 3.0)
+	_check("%s: se coloca frente a la rampa" % label, south, str(local.call()))
+	var west: bool = await _walk_toward(player, Vector3.LEFT,
+		func() -> bool: return local.call().x <= 2.5, 5.0)
+	_check("%s: sube la rampa hasta la repisa" % label, west, str(local.call()))
+	_check("%s: queda sobre la repisa a Y = 0" % label,
+		absf(local.call().y) < 0.1 and player.is_on_floor(), str(local.call()))
+	var north: bool = await _walk_toward(player, Vector3.FORWARD,
+		func() -> bool: return local.call().z <= 0.5, 3.0)
+	_check("%s: vuelve al pad inicial" % label,
+		north and absf(local.call().y) < 0.1, str(local.call()))
 
 
 func _test_respawn(level: Node3D, player: Player, label: String,

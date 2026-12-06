@@ -106,8 +106,13 @@ Y = 0 (centro de las plataformas en Y = −0,25, grosor 0,5).
 | Pasarela | Fija | 6 × 3 | 38,0 | 0,0 | Naranja |
 
 - **Exit** local en `(41, 0,1, 0)`.
-- **Foso** sólido a Y = −2 bajo X ∈ [0, 35], con paredes de contención y la
-  misma rampa de regreso (4,5 m / 2,0 m) a la repisa del Pad que en el Nivel 2.
+- **Foso** sólido a Y = −2,5 bajo X ∈ [0, 35], con paredes de contención.
+  A 2,5 m el jugador (1,8 m) cabe bajo las plataformas, así que una frágil que
+  se restaura nunca lo atrapa. *(Revisado en la Fase 4: el foso a −2 m del
+  Nivel 2 no deja sitio bajo las plataformas.)*
+- **Rampa de regreso** dentro del foso: sube hacia el oeste desde
+  `(9,5, −2,5, 3,5)` hasta el borde este de la repisa del Pad (run 5,5 m,
+  rise 2,5 m, 24,4°). La repisa mide 4 × 3 m, al sur del Pad.
 - Sin KillZone de muerte; solo seguridad a Y = −15.
 - Enseñanza: C1 y C2 con huecos cortos (1,5 m) y P2 fija entre parejas para
   respirar. Nunca hay más de 2 frágiles seguidas.
@@ -150,7 +155,7 @@ la entrada oeste abierta y debe conservarse.
 
 | Elemento | Celda | Local |
 |---|---|---|
-| Entrada abierta / Entry | (0, 1) | borde oeste `(-4,5, 0,1, 0)` |
+| Entrada abierta / Entry | (0, 1) | centro de la casilla `(-3, 0,1, 0)` *(revisado en la Fase 5: con el desfase de 1,5 m del ensamblador, así el borde oeste del suelo coincide con el final de la pasarela)* |
 | Spawn de prueba | (1, 1) | (0, 0,1, 0) |
 | Palanca `L` | (1, 5) | (0, 0, 12) |
 | Rastrillo `D` | (6, 7) | (15, 0, 18) — bloquea el pasillo este-oeste |
@@ -209,16 +214,16 @@ Sin checkpoint propio: se conserva CP1.
 |---|---|---|
 | Maze1 | (0, 0, 0) | (51, 0,1, 30) |
 | ParkourA | (52,5, 0, 30) | (93,5, 0,1, 30) |
-| Maze2 | (99,5, 0, 30) | (132,5, 0,1, 48) |
-| ParkourB | (134, 0, 48) | — |
+| Maze2 | (98, 0, 30) | (131, 0,1, 48) |
+| ParkourB | (132,5, 0, 48) | — |
 
 | Checkpoint | Mundo |
 |---|---|
 | Spawn | (0, 0,1, 0) |
 | CP1 | (85,5, 0, 30) |
-| CP2 | (136, 0, 48) |
-| CP3 | (161,5, 1,0, 48) |
-| Meta | (189, 1,0, 48) |
+| CP2 | (134,5, 0, 48) |
+| CP3 | (160, 1,0, 48) |
+| Meta | (187,5, 1,0, 48) |
 
 - Altura: todo a Y = 0 salvo el final del Parkour B (+0,5 y +1,0).
 - KillZone global a Y = −30 calculada desde los marcadores, como en el Nivel 2.

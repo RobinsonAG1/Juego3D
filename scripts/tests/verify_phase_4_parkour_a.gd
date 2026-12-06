@@ -10,9 +10,6 @@ const WALL_NAMES: Array[String] = [
 	"ParedEste",
 	"ParedOeste",
 	"ParedSur",
-	"ParedRampaSur",
-	"ParedRampaOeste",
-	"ParedRampaEste",
 ]
 
 var _failures: int = 0
@@ -36,24 +33,21 @@ func _ready() -> void:
 
 func _test_data() -> void:
 	var platforms: Array[Dictionary] = Level2Data.parkour_a_platforms()
-	_check_int("Datos: plataformas y estructuras", platforms.size(), 14)
+	_check_int("Datos: plataformas y estructuras", platforms.size(), 10)
 
 	_check_dataset(platforms, "Pad", Vector3(2, -0.25, 0), Vector3(4, 0.5, 4), "platform")
 	_check_dataset(platforms, "P2", Vector3(16, -0.25, 0), Vector3(4, 0.5, 4), "platform")
 	_check_dataset(platforms, "P3", Vector3(27, -0.25, 0), Vector3(4, 0.5, 4), "platform")
 	_check_dataset(platforms, "Pasarela", Vector3(32, -0.25, 0), Vector3(6, 0.5, 3), "platform")
-	_check_dataset(platforms, "Repisa", Vector3(2, -0.25, 3), Vector3(4, 0.5, 2), "platform")
-	_check_dataset(platforms, "Foso", Vector3(14.5, -2.25, 0), Vector3(29, 0.5, 12), "floor")
-	_check_dataset(platforms, "FosoRampa", Vector3(2, -2.25, 7.75), Vector3(4, 0.5, 3.5), "floor")
+	_check_dataset(platforms, "Repisa", Vector3(2, -0.25, 3.5), Vector3(4, 0.5, 3), "platform")
+	_check_dataset(platforms, "Foso", Vector3(14.5, -2.75, 0), Vector3(29, 0.5, 12), "floor")
+	_check("Datos: sin pasillo FosoRampa", _entry(platforms, "FosoRampa").is_empty())
 
 	var wall_expected: Dictionary = {
-		"ParedNorte": [Vector3(14.5, -1, -6.25), Vector3(29.5, 2, 0.5)],
-		"ParedEste": [Vector3(29.25, -1, 0), Vector3(0.5, 2, 12.5)],
-		"ParedOeste": [Vector3(-0.25, -1, 0), Vector3(0.5, 2, 12.5)],
-		"ParedSur": [Vector3(16.5, -1, 6.25), Vector3(25, 2, 0.5)],
-		"ParedRampaSur": [Vector3(2, -1, 9.75), Vector3(4.5, 2, 0.5)],
-		"ParedRampaOeste": [Vector3(-0.25, -1, 7.75), Vector3(0.5, 2, 4)],
-		"ParedRampaEste": [Vector3(4.25, -1, 7.75), Vector3(0.5, 2, 4)],
+		"ParedNorte": [Vector3(14.5, -1.25, -6.25), Vector3(29.5, 2.5, 0.5)],
+		"ParedEste": [Vector3(29.25, -1.25, 0), Vector3(0.5, 2.5, 12.5)],
+		"ParedOeste": [Vector3(-0.25, -1.25, 0), Vector3(0.5, 2.5, 12.5)],
+		"ParedSur": [Vector3(14.5, -1.25, 6.25), Vector3(29.5, 2.5, 0.5)],
 	}
 	for wall_name: String in WALL_NAMES:
 		var expected: Array = wall_expected[wall_name]
@@ -68,20 +62,30 @@ func _test_data() -> void:
 	var ramp := _entry(ramp_table, "RampaFoso")
 	_check("Datos: RampaFoso existe", not ramp.is_empty())
 	if not ramp.is_empty():
-		_check_vector("Datos: RampaFoso posición", _vec(ramp, "position"), Vector3(2, -2, 8.5))
-		_check_float("Datos: RampaFoso run", float(ramp.get("run", 0)), 4.5)
-		_check_float("Datos: RampaFoso rise", float(ramp.get("rise", 0)), 2.0)
+		_check_vector("Datos: RampaFoso posición", _vec(ramp, "position"), Vector3(9.5, -2.5, 3.5))
+		_check_float("Datos: RampaFoso run", float(ramp.get("run", 0)), 5.5)
+		_check_float("Datos: RampaFoso rise", float(ramp.get("rise", 0)), 2.5)
 		_check_float("Datos: RampaFoso ancho", float(ramp.get("width", 0)), 3.0)
-		_check_float("Datos: RampaFoso yaw", float(ramp.get("yaw_degrees", 0)), 90.0)
+		_check_float("Datos: RampaFoso yaw", float(ramp.get("yaw_degrees", 0)), 180.0)
 		var run: float = float(ramp.get("run", 0))
 		var rise: float = float(ramp.get("rise", 0))
 		var angle: float = rad_to_deg(atan2(rise, run))
 		_check("Datos: RampaFoso pendiente <= 25°", angle <= 25.0, "%.2f°" % angle)
 		var low: Vector3 = _vec(ramp, "position")
 		var repisa := _entry(platforms, "Repisa")
-		var repisa_south: float = _vec(repisa, "position").z + _vec(repisa, "size").z * 0.5
-		_check_float("Datos: RampaFoso borde alto Z", low.z - run, repisa_south)
+		_check_float("Datos: RampaFoso borde alto X = borde este de la repisa",
+			low.x - run, _right(repisa))
 		_check_float("Datos: RampaFoso borde alto Y", low.y + rise, 0.0)
+		_check_float("Datos: RampaFoso centrada en la repisa", low.z, _vec(repisa, "position").z)
+		_check("Datos: RampaFoso dentro del foso", low.z + 1.5 < 6.0 and low.x - run >= 0.0)
+		var m1_data := _entry(Level2Data.parkour_a_moving_platforms(), "M1")
+		_check("Datos: RampaFoso fuera del paso de M1",
+			low.z - 1.5 > _vec(m1_data, "position").z + _vec(m1_data, "size").z * 0.5)
+		var clearance: float = -Level2Data.PARKOUR_PLATFORM_HEIGHT - Level2Data.PIT_TOP_Y
+		_check("Datos: el jugador (1,8 m) cabe bajo las plataformas",
+			clearance > 1.8, "%.2f m" % clearance)
+		_check("Datos: del foso no se sale saltando",
+			absf(Level2Data.PIT_TOP_Y) > 7.5 * 7.5 / (2.0 * 22.0) + 0.5)
 
 	var moving: Array[Dictionary] = Level2Data.parkour_a_moving_platforms()
 	_check_int("Datos: plataformas móviles", moving.size(), 2)
@@ -104,8 +108,8 @@ func _test_data() -> void:
 
 	var rails: Array[Dictionary] = Level2Data.parkour_a_rails()
 	_check_int("Datos: rieles", rails.size(), 2)
-	_check_rail_dataset(rails, "RailM1", Vector3(9, -1.95, 0), 4.0, 0.0)
-	_check_rail_dataset(rails, "RailM2", Vector3(21.5, -1.95, 0), 4.0, 90.0)
+	_check_rail_dataset(rails, "RailM1", Vector3(9, -2.45, 0), 4.0, 0.0)
+	_check_rail_dataset(rails, "RailM2", Vector3(21.5, -2.45, 0), 4.0, 90.0)
 
 	var jumps: Array[Dictionary] = Level2Data.parkour_a_jumps()
 	_check_int("Datos: saltos obligatorios", jumps.size(), 5)
@@ -168,7 +172,7 @@ func _test_section() -> void:
 	if section == null:
 		return
 
-	_check_int("Sección: plataformas", section.platform_table.size(), 14)
+	_check_int("Sección: plataformas", section.platform_table.size(), 10)
 	_check_int("Sección: rampas", section.ramp_table.size(), 1)
 	_check_int("Sección: móviles", section.moving_platform_table.size(), 2)
 	_check_int("Sección: checkpoints", section.checkpoint_table.size(), 1)
@@ -207,18 +211,14 @@ func _check_generated(generated: Node3D) -> void:
 	_check_static(generated, "P2", Vector3(16, -0.25, 0), Vector3(4, 0.5, 4), 0.0, true)
 	_check_static(generated, "P3", Vector3(27, -0.25, 0), Vector3(4, 0.5, 4), 0.0, true)
 	_check_static(generated, "Pasarela", Vector3(32, -0.25, 0), Vector3(6, 0.5, 3), 0.0, true)
-	_check_static(generated, "Repisa", Vector3(2, -0.25, 3), Vector3(4, 0.5, 2), 0.0, true)
-	_check_static(generated, "Foso", Vector3(14.5, -2.25, 0), Vector3(29, 0.5, 12), -2.0, false)
-	_check_static(generated, "FosoRampa", Vector3(2, -2.25, 7.75), Vector3(4, 0.5, 3.5), -2.0, false)
+	_check_static(generated, "Repisa", Vector3(2, -0.25, 3.5), Vector3(4, 0.5, 3), 0.0, true)
+	_check_static(generated, "Foso", Vector3(14.5, -2.75, 0), Vector3(29, 0.5, 12), -2.5, false)
 
 	var wall_expected: Dictionary = {
-		"ParedNorte": [Vector3(14.5, -1, -6.25), Vector3(29.5, 2, 0.5)],
-		"ParedEste": [Vector3(29.25, -1, 0), Vector3(0.5, 2, 12.5)],
-		"ParedOeste": [Vector3(-0.25, -1, 0), Vector3(0.5, 2, 12.5)],
-		"ParedSur": [Vector3(16.5, -1, 6.25), Vector3(25, 2, 0.5)],
-		"ParedRampaSur": [Vector3(2, -1, 9.75), Vector3(4.5, 2, 0.5)],
-		"ParedRampaOeste": [Vector3(-0.25, -1, 7.75), Vector3(0.5, 2, 4)],
-		"ParedRampaEste": [Vector3(4.25, -1, 7.75), Vector3(0.5, 2, 4)],
+		"ParedNorte": [Vector3(14.5, -1.25, -6.25), Vector3(29.5, 2.5, 0.5)],
+		"ParedEste": [Vector3(29.25, -1.25, 0), Vector3(0.5, 2.5, 12.5)],
+		"ParedOeste": [Vector3(-0.25, -1.25, 0), Vector3(0.5, 2.5, 12.5)],
+		"ParedSur": [Vector3(14.5, -1.25, 6.25), Vector3(29.5, 2.5, 0.5)],
 	}
 	for wall_name: String in WALL_NAMES:
 		var expected: Array = wall_expected[wall_name]
@@ -231,8 +231,8 @@ func _check_generated(generated: Node3D) -> void:
 		Vector3(0, 0, 4), 0.75, true)
 
 	_check_checkpoint_node(generated)
-	_check_rail_node(generated, "RailM1", Vector3(9, -1.95, 0), 0.0)
-	_check_rail_node(generated, "RailM2", Vector3(21.5, -1.95, 0), PI / 2.0)
+	_check_rail_node(generated, "RailM1", Vector3(9, -2.45, 0), 0.0)
+	_check_rail_node(generated, "RailM2", Vector3(21.5, -2.45, 0), PI / 2.0)
 	_check_ramp_node(generated)
 
 
@@ -348,12 +348,12 @@ func _check_ramp_node(parent: Node3D) -> void:
 	if ramp == null:
 		return
 
-	_check_vector("Rampa posición", ramp.position, Vector3(2, -2, 8.5))
-	_check_float("Rampa run", ramp.run, 4.5)
-	_check_float("Rampa rise", ramp.rise, 2.0)
+	_check_vector("Rampa posición", ramp.position, Vector3(9.5, -2.5, 3.5))
+	_check_float("Rampa run", ramp.run, 5.5)
+	_check_float("Rampa rise", ramp.rise, 2.5)
 	_check_float("Rampa ancho", ramp.width, 3.0)
-	_check_float("Rampa giro", ramp.rotation.y, PI / 2.0)
-	_check_float("Rampa pendiente", rad_to_deg(atan2(ramp.rise, ramp.run)), 23.96, 0.05)
+	_check_float("Rampa giro", absf(ramp.rotation.y), PI)
+	_check_float("Rampa pendiente", rad_to_deg(atan2(ramp.rise, ramp.run)), 24.44, 0.05)
 	_check("Rampa colisión", ramp.get_node_or_null("Collision") != null)
 
 
@@ -392,8 +392,79 @@ func _test_test_scene() -> void:
 		_check("Test: Player no cae al foso", player.global_position.y < 0.6,
 			str(player.global_position))
 
+		# Caer por el hueco Pad-M1 y volver por la rampa con el Player real.
+		var respawns: Array[int] = [0]
+		var on_respawn := func() -> void: respawns[0] += 1
+		GameManager.respawn_started.connect(on_respawn)
+		player.global_position = Vector3(4.75, 1.0, 0.0)
+		player.velocity = Vector3.ZERO
+		for i: int in 90:
+			await get_tree().physics_frame
+		_check("Foso: el jugador cae al suelo del foso",
+			absf(player.global_position.y - Level2Data.PIT_TOP_Y) < 0.1,
+			str(player.global_position))
+		await _escape_pit(player, Vector3.ZERO, "Foso")
+		_check_int("Foso: sin respawn", respawns[0], 0)
+		GameManager.respawn_started.disconnect(on_respawn)
+
 	scene.queue_free()
 	await get_tree().process_frame
+
+
+## Camina en la dirección del mundo indicada usando la acción de movimiento que
+## mejor se alinea con la cámara del Player. Devuelve true si se cumple done.
+func _walk_toward(player: Player, world_dir: Vector3, done: Callable,
+		max_seconds: float) -> bool:
+	var basis: Basis = player.camera_pivot.global_transform.basis
+	var options: Dictionary = {
+		"move_forward": -basis.z,
+		"move_back": basis.z,
+		"move_right": basis.x,
+		"move_left": -basis.x,
+	}
+	var best_action: String = ""
+	var best_dot: float = -INF
+	for action: String in options:
+		var dir: Vector3 = options[action]
+		dir.y = 0.0
+		var dot: float = dir.normalized().dot(world_dir.normalized())
+		if dot > best_dot:
+			best_dot = dot
+			best_action = action
+	Input.action_press(best_action)
+	var ok: bool = false
+	for frame: int in int(max_seconds * Engine.physics_ticks_per_second):
+		await get_tree().physics_frame
+		if done.call():
+			ok = true
+			break
+	Input.action_release(best_action)
+	for i: int in 15:
+		await get_tree().physics_frame
+	return ok
+
+
+## Desde el foso de Parkour A: hacia el este hasta pasar el pie de la rampa,
+## al sur hasta su carril, subida hacia el oeste y vuelta al pad.
+## origin es la posición global de la sección.
+func _escape_pit(player: Player, origin: Vector3, label: String) -> void:
+	var local := func() -> Vector3: return player.global_position - origin
+	var east: bool = await _walk_toward(player, Vector3.RIGHT,
+		func() -> bool: return local.call().x >= 10.4, 4.0)
+	_check("%s: camina por el foso hasta el pie de la rampa" % label, east,
+		str(local.call()))
+	var south: bool = await _walk_toward(player, Vector3.BACK,
+		func() -> bool: return local.call().z >= 3.5, 3.0)
+	_check("%s: se coloca frente a la rampa" % label, south, str(local.call()))
+	var west: bool = await _walk_toward(player, Vector3.LEFT,
+		func() -> bool: return local.call().x <= 2.5, 5.0)
+	_check("%s: sube la rampa hasta la repisa" % label, west, str(local.call()))
+	_check("%s: queda sobre la repisa a Y = 0" % label,
+		absf(local.call().y) < 0.1 and player.is_on_floor(), str(local.call()))
+	var north: bool = await _walk_toward(player, Vector3.FORWARD,
+		func() -> bool: return local.call().z <= 0.5, 3.0)
+	_check("%s: vuelve al pad inicial" % label,
+		north and absf(local.call().y) < 0.1, str(local.call()))
 
 
 # ---------------------------------------------------------------------------

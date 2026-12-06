@@ -169,7 +169,7 @@ assets/
 - **Checkpoints:** se mantiene el sistema actual (el checkpoint guarda su propio transform). CP1/CP2/CP3 se colocan en el centro de su plataforma; el respawn queda dentro del suelo, nunca en el borde. La variante del Nivel 2 añade sonido, luz y partículas sin cambiar la lógica de respawn.
 - **Cámara:** el `SpringArm3D` existente es la solución. No hace falta hacer paredes semitransparentes; en pasillos estrechos el brazo acerca la cámara.
 - **Alturas:** todo el Nivel 2 está a Y = 0 salvo J2, M4 y META, que suben +0,5. El ensamblador alinea los marcadores a Y = 0,1 y no introduce escalones.
-- **Parkour A seguro:** foso sólido a Y = −2 con paredes de contención; la rampa solo sube al pad inicial, no a P2/P3. Sin KillZone de muerte (solo seguridad a Y = −15).
+- **Parkour A seguro:** foso sólido a Y = −2 con paredes de contención (corregido a −2,5 con la rampa dentro del foso en 2026-12-05; ver `fase_4_parkour_a.md` §8); la rampa solo sube al pad inicial, no a P2/P3. Sin KillZone de muerte (solo seguridad a Y = −15).
 - **Parkour B:** vacío real; KillZone local a Y = −6 (top −5) y KillZone global de seguridad a Y = −30. El respawn usa CP2/CP3.
 - **Meta:** `level_3.tscn` con mensaje "Nivel 3 próximamente" si no existe. El LevelGoal del Nivel 1 ya apunta a `level_2.tscn`.
 
