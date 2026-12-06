@@ -146,7 +146,7 @@ pinchos.
 
 | Elemento | Celda | Local |
 |---|---|---|
-| Entrada / Entry | (0, 1) | borde oeste `(-4,5, 0,1, 0)` |
+| Entrada / Entry | (0, 1) | ~~borde oeste `(-4,5, 0,1, 0)`~~ centro de la casilla `(-3, 0,1, 0)` *(Fase 5: el ensamblador ya deja 1,5 m tras el Exit anterior)* |
 | **CP3** | (0, 1) | `(-3, 0, 0)`, en la casilla de entrada |
 | Pinchos X1 | (5, 5) | (12, 0, 12) |
 | Pinchos X2 | (11, 3) | (30, 0, 6) |

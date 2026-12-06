@@ -70,6 +70,55 @@ static func maze_1_guides() -> Array[Dictionary]:
 	return guides
 
 
+## Laberinto 2 — «El Patio de los Pinchos»: 15 × 11 casillas (45 × 33 m), a
+## Y = 3,5 en el nivel ensamblado. La segunda línea empieza con un espacio: es
+## la entrada oeste abierta, que continúa la Pasarela del Parkour A.
+## S en (1,1) y E en (14,9). Pinchos X1 (5,5) y X2 (11,3); muro bajo W3 (4,7).
+## Con start_at_origin, la Entry queda en (-3, 0, 0) y E en (39, 0, 24).
+const MAZE_2_MAP: String = """###############
+ S#   #       #
+# # ### ##### #
+# #     #  X  #
+# ####### ### #
+# #  X    # # #
+# # ####### # #
+#   =     #   #
+##### # ### ###
+#     #       E
+###############"""
+
+const SPIKE_SYMBOL: String = "X"
+## Desfase entre las dos trampas: X2 está arriba cuando X1 está abajo.
+const SPIKE_OFFSET: float = 1.3
+
+
+## Guías del Laberinto 2: la S y cada cruce del recorrido andando. El atajo
+## de W3 no lleva flecha.
+static func maze_2_guides() -> Array[Dictionary]:
+	var guides: Array[Dictionary] = [
+		{"cell": Vector2i(1, 1), "direction": "SOUTH", "phase": 1},
+		{"cell": Vector2i(13, 3), "direction": "SOUTH", "phase": 1},
+		{"cell": Vector2i(11, 7), "direction": "SOUTH", "phase": 1},
+		{"cell": Vector2i(11, 9), "direction": "EAST", "phase": 1},
+	]
+	return guides
+
+
+## Desfase del reloj de cada trampa de pinchos (celda → segundos).
+static func maze_2_spike_offsets() -> Dictionary:
+	return {
+		Vector2i(5, 5): 0.0,
+		Vector2i(11, 3): SPIKE_OFFSET,
+	}
+
+
+## CP3 en la casilla de entrada: un pincho devuelve aquí y no al Bastión.
+static func maze_2_checkpoints() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{"name": "CP3", "cell": Vector2i(0, 1), "yaw_degrees": 0.0},
+	]
+	return table
+
 # ---------------------------------------------------------------------------
 # Utilidades de mapa (rastrillo cerrado o abierto, andando o saltando muros)
 # ---------------------------------------------------------------------------
@@ -132,13 +181,16 @@ static func count_loops(rows: PackedStringArray, door_open: bool, jump_walls: bo
 
 
 ## Callejones andando con el rastrillo abierto: celdas con un solo vecino,
-## sin contar S ni E.
+## sin contar S, E ni las entradas abiertas del borde del mapa.
 static func count_dead_ends(rows: PackedStringArray) -> int:
 	var start: Vector2i = Level2Data.find_cell(rows, "S")
 	var goal: Vector2i = Level2Data.find_cell(rows, "E")
 	var count: int = 0
 	for cell: Vector2i in walkable_cells(rows, true, false):
-		if cell != start and cell != goal and degree(rows, cell, true, false) == 1:
+		var on_border: bool = (
+			cell.x == 0 or cell.y == 0 or cell.y == rows.size() - 1 or cell.x == rows[cell.y].length() - 1
+		)
+		if cell != start and cell != goal and not on_border and degree(rows, cell, true, false) == 1:
 			count += 1
 	return count
 

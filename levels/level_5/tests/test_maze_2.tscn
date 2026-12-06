@@ -1,0 +1,49 @@
+[gd_scene load_steps=9 format=3]
+
+[ext_resource type="PackedScene" path="res://prefabs/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://levels/level_5/maze_2.tscn" id="2_maze"]
+[ext_resource type="PackedScene" path="res://prefabs/world/kill_zone.tscn" id="3_killzone"]
+[ext_resource type="Script" path="res://scripts/levels/test_level_5_maze_2.gd" id="4_test"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_eclipse"]
+sky_top_color = Color(0.04, 0.02, 0.09, 1)
+sky_horizon_color = Color(0.2, 0.1, 0.3, 1)
+ground_bottom_color = Color(0.02, 0.01, 0.04, 1)
+ground_horizon_color = Color(0.2, 0.1, 0.3, 1)
+sun_angle_max = 10.0
+
+[sub_resource type="Sky" id="Sky_citadel"]
+sky_material = SubResource("Sky_eclipse")
+
+[sub_resource type="Environment" id="Environment_eclipse"]
+background_mode = 2
+sky = SubResource("Sky_citadel")
+ambient_light_source = 2
+ambient_light_color = Color(0.55, 0.4, 0.85, 1)
+ambient_light_energy = 0.25
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.22, 0.12, 0.35, 1)
+fog_density = 0.008
+
+[node name="TestMaze2" type="Node3D"]
+script = ExtResource("4_test")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_eclipse")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.872665, -0.610865, 0)
+light_color = Color(0.85, 0.88, 1, 1)
+light_energy = 0.35
+shadow_enabled = true
+
+[node name="Maze2" parent="." instance=ExtResource("2_maze")]
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector3(-3, 0.1, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="KillZone" parent="." instance=ExtResource("3_killzone")]
+position = Vector3(18, -8, 12)
+size = Vector3(60, 2, 46)

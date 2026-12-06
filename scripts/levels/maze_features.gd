@@ -9,6 +9,8 @@ extends Node3D
 ##   = = muro bajo (Nivel 4 en adelante): bloque de una casilla y
 ##       "low_wall_height" de alto que se puede saltar. Para el generador es
 ##       una celda libre; este script levanta el bloque encima del suelo.
+##   X = trampa de pinchos (Nivel 5): SpikeTrap sobre la casilla. Se pisa el
+##       suelo del laberinto; "spike_offsets" desfasa el reloj de cada trampa.
 ##
 ## Guías en dos fases: las de la fase 1 (cristal cian) llevan a la palanca y se
 ## apagan al activarla; las de la fase 2 (doradas) se encienden entonces y
@@ -27,10 +29,14 @@ const BEACON_SCENE: PackedScene = preload("res://prefabs/world/beacon.tscn")
 const ARROW_Y: float = 0.02
 const GUIDE_LIGHT_Y: float = 2.0
 const LOW_WALL_SYMBOL: String = "="
+const SPIKE_SYMBOL: String = "X"
 
 @export_multiline var maze_text: String = Level3Data.MAZE_1_MAP
 ## Guías: {"cell": Vector2i, "direction": "EAST"|..., "phase": 1|2}.
 @export var guides: Array[Dictionary] = []
+## Desfase en segundos del reloj de cada trampa de pinchos (celda → segundos).
+@export var spike_offsets: Dictionary = {}
+@export var spike_trap_scene: PackedScene = preload("res://prefabs/world/spike_trap.tscn")
 
 @export_group("Medidas")
 @export var cell_size: float = Level3Data.CELL_SIZE
@@ -104,6 +110,17 @@ func get_levers() -> Array[Lever]:
 	return result
 
 
+## Trampas de pinchos generadas para los símbolos "X".
+func get_spike_traps() -> Array[SpikeTrap]:
+	var result: Array[SpikeTrap] = []
+	var parent: Node = get_node_or_null(FEATURES_ROOT + "/Spikes")
+	if parent != null:
+		for child: Node in parent.get_children():
+			if child is SpikeTrap:
+				result.append(child as SpikeTrap)
+	return result
+
+
 ## Bloques de muro bajo generados para los símbolos "=".
 func get_low_walls() -> Array[StaticBody3D]:
 	var result: Array[StaticBody3D] = []
@@ -157,6 +174,20 @@ func _build_features() -> void:
 
 	for cell: Vector2i in Level3Data.find_all(rows, LOW_WALL_SYMBOL):
 		_add_low_wall(low_walls_root, cell)
+
+	# El grupo de pinchos solo existe si el mapa los tiene: los laberintos
+	# anteriores generan exactamente lo mismo que antes.
+	var spike_cells: Array[Vector2i] = Level3Data.find_all(rows, SPIKE_SYMBOL)
+	if not spike_cells.is_empty() and spike_trap_scene != null:
+		var spikes_root := _add_group(root, "Spikes")
+		for cell: Vector2i in spike_cells:
+			var trap := spike_trap_scene.instantiate() as SpikeTrap
+			trap.name = "Spikes_%d_%d" % [cell.x, cell.y]
+			trap.position = cell_to_local(cell)
+			trap.time_offset = float(spike_offsets.get(cell, 0.0))
+			trap.set_meta("cell", cell)
+			spikes_root.add_child(trap)
+			_set_owner(trap)
 
 	var gates: Array[Gate] = []
 	for cell: Vector2i in Level3Data.find_all(rows, Level3Data.GATE_SYMBOL):
