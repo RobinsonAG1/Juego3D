@@ -1,0 +1,9 @@
+[gd_scene format=3]
+
+[node name="Lantern" type="OmniLight3D"]
+position = Vector3(0, 1.6, 0)
+light_color = Color(1, 0.78, 0.5, 1)
+light_energy = 1.6
+omni_range = 7.0
+omni_attenuation = 1.4
+shadow_enabled = false
