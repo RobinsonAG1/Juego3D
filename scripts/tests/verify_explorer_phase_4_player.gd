@@ -35,6 +35,7 @@ func _ready() -> void:
 
 	_test_start()
 	await _test_run()
+	await _test_wasd()
 	await _test_jump()
 	await _test_checkpoint()
 	await _test_ghost()
@@ -128,6 +129,43 @@ func _test_run() -> void:
 	_check("Al soltar se para y vuelve al reposo",
 		_player.velocity.length() < 0.01 and _model.get_state() == &"idle"
 		and absf(_model.body.rotation.x) < 0.001)
+
+
+## W, A, S y D con el jugador girado, como lo dejan los niveles (mirando a
+## +X) y los checkpoints. El personaje debe mirar hacia donde se mueve.
+func _test_wasd() -> void:
+	var keys: Dictionary = {
+		"W": "move_forward", "S": "move_back", "A": "move_left", "D": "move_right",
+	}
+	# Dirección de cada tecla respecto a la cámara: (derecha, adelante).
+	var expected: Dictionary = {
+		"W": Vector2(0, 1), "S": Vector2(0, -1), "A": Vector2(-1, 0), "D": Vector2(1, 0),
+	}
+	for yaw_degrees: float in [0.0, -90.0, 90.0, 180.0, 37.0]:
+		_player.global_rotation.y = deg_to_rad(yaw_degrees)
+		_player.visual.rotation.y = 0.0
+		await _physics(2)
+		var forward: Vector3 = -_model.global_transform.basis.z
+		var facing: Vector3 = -_player.global_transform.basis.z
+		_check("Girado %.0f°: parado mira hacia donde apunta el jugador" % yaw_degrees,
+			forward.dot(facing) > 0.999)
+		for key: String in keys:
+			Input.action_press(keys[key])
+			await _physics(45)
+			var velocity := Vector3(_player.velocity.x, 0.0, _player.velocity.z)
+			var camera: Basis = _player.camera_pivot.global_transform.basis
+			var wanted: Vector3 = (camera.x * expected[key].x - camera.z * expected[key].y).normalized()
+			var model_forward: Vector3 = -_model.global_transform.basis.z
+			_check("Girado %.0f°, tecla %s: se mueve hacia donde indica la cámara" % [yaw_degrees, key],
+				velocity.length() > 3.9 and velocity.normalized().dot(wanted) > 0.999)
+			_check("Girado %.0f°, tecla %s: el personaje mira hacia donde se mueve (%.0f° de error)" % [
+				yaw_degrees, key, rad_to_deg(model_forward.angle_to(velocity.normalized()))],
+				model_forward.dot(velocity.normalized()) > 0.995)
+			Input.action_release(keys[key])
+			await _physics(30)
+	_player.global_rotation.y = 0.0
+	_player.visual.rotation.y = 0.0
+	await _physics(5)
 
 
 func _test_jump() -> void:

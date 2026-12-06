@@ -174,6 +174,9 @@ func _face_movement(delta: float) -> void:
 		return
 
 	# El modelo mira hacia -Z, así que invertimos X y Z para orientarlo.
-	var target_yaw: float = atan2(-horizontal.x, -horizontal.z)
+	# La velocidad está en coordenadas del mundo y "visual" gira dentro del
+	# jugador: se resta el giro del propio jugador, que los niveles y los
+	# checkpoints dejan orientado (por ejemplo, mirando a +X).
+	var target_yaw: float = atan2(-horizontal.x, -horizontal.z) - global_rotation.y
 	var weight: float = 1.0 - exp(-turn_speed * delta)
 	visual.rotation.y = lerp_angle(visual.rotation.y, target_yaw, weight)

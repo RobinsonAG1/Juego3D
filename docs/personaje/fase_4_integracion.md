@@ -96,7 +96,22 @@ los peligros y los tiempos salen igual que con la cápsula.
 Capturas en el juego: [Nivel 1](img/juego_nivel_1.png),
 [Nivel 3](img/juego_nivel_3.png) y [Nivel 4](img/juego_nivel_4.png).
 
-## 5. Comandos
+## 5. Corrección posterior: el personaje miraba de lado
+
+Al jugar, pulsar W hacía que el personaje mirase a la derecha. Los niveles
+colocan al jugador girado (mirando a +X) y los checkpoints lo reaparecen con
+su orientación, pero `player.gd` aplicaba el rumbo del movimiento, que está
+en coordenadas del mundo, como giro local de `Visual`. El error era igual al
+giro del jugador: 90° en todos los niveles.
+
+El fallo ya existía con la cápsula; no se notaba porque era simétrica y solo
+se desviaba el visor. Ahora `player.gd` resta el giro del propio jugador.
+
+La verificación de esta fase sube a **94 comprobaciones**: prueba W, A, S y
+D con el jugador girado 0°, −90°, 90°, 180° y 37°, y en todas el personaje
+mira hacia donde se mueve. La regresión completa sigue en 0 fallos.
+
+## 6. Comandos
 
 ```powershell
 godot --headless --fixed-fps 60 --path . res://levels/_verify_explorer_phase_4.tscn --quit-after 30000
@@ -104,7 +119,7 @@ godot --headless --fixed-fps 60 --path . res://levels/_verify_explorer_phase_4.t
 
 Para jugarlo: **F5** desde el Nivel 1, o abre cualquier nivel y pulsa **F6**.
 
-## 6. Siguiente fase
+## 7. Siguiente fase
 
 Fase 5 (extras): contorno opcional y tres variantes de color mediante un
 recurso con la paleta.
