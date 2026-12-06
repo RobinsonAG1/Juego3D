@@ -1,0 +1,63 @@
+[gd_scene load_steps=13 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level_4.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://levels/level_4/maze_1.tscn" id="2_maze1"]
+[ext_resource type="PackedScene" path="res://levels/level_4/parkour_a.tscn" id="3_parkour_a"]
+[ext_resource type="PackedScene" path="res://levels/level_4/maze_2.tscn" id="4_maze2"]
+[ext_resource type="PackedScene" path="res://levels/level_4/parkour_b.tscn" id="5_parkour_b"]
+[ext_resource type="Script" path="res://scripts/levels/level_assembler.gd" id="6_assembler"]
+[ext_resource type="PackedScene" path="res://prefabs/player/player.tscn" id="7_player"]
+[ext_resource type="PackedScene" path="res://prefabs/world/kill_zone.tscn" id="8_killzone"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_morning"]
+sky_top_color = Color(0.38, 0.62, 0.92, 1)
+sky_horizon_color = Color(0.96, 0.91, 0.78, 1)
+ground_bottom_color = Color(0.3, 0.36, 0.28, 1)
+ground_horizon_color = Color(0.96, 0.91, 0.78, 1)
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="Sky_garden"]
+sky_material = SubResource("Sky_morning")
+
+[sub_resource type="Environment" id="Environment_level4"]
+background_mode = 2
+sky = SubResource("Sky_garden")
+ambient_light_source = 3
+ambient_light_energy = 0.8
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.9, 0.9, 0.85, 1)
+fog_density = 0.003
+
+[node name="Level4" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="Maze1" parent="." instance=ExtResource("2_maze1")]
+
+[node name="ParkourA" parent="." instance=ExtResource("3_parkour_a")]
+
+[node name="Maze2" parent="." instance=ExtResource("4_maze2")]
+
+[node name="ParkourB" parent="." instance=ExtResource("5_parkour_b")]
+
+[node name="Assembler" type="Node3D" parent="."]
+script = ExtResource("6_assembler")
+sections = Array[NodePath]([NodePath("../Maze1"), NodePath("../ParkourA"), NodePath("../Maze2"), NodePath("../ParkourB")])
+offset = Vector3(1.5, 0, 0)
+
+[node name="Player" parent="." instance=ExtResource("7_player")]
+position = Vector3(0, 0.1, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_level4")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.5236, -0.7854, 0)
+light_color = Color(1, 0.9, 0.75, 1)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="KillZone" parent="." instance=ExtResource("8_killzone")]
+position = Vector3(0, -30, 0)
+size = Vector3(1, 2, 1)

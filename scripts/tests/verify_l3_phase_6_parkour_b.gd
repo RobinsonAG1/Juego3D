@@ -259,8 +259,7 @@ func _test_section() -> void:
 		_check("Generado: mensaje «Nivel 4 próximamente»",
 			goal.message == "Nivel 4 próximamente")
 		_check("Generado: meta con sonido", goal.finish_sound != null)
-	_check("El Nivel 4 aún no existe (la meta mostrará el mensaje)",
-		not ResourceLoader.exists(NEXT_LEVEL))
+	_check("El Nivel 4 ya existe (la meta lo carga)", ResourceLoader.exists(NEXT_LEVEL))
 
 	# Vacío real: bajo cada hueco no hay nada en la capa 1 hasta Y = -20.
 	var space := get_world_3d().direct_space_state
@@ -363,20 +362,22 @@ func _test_playthrough() -> void:
 	ok = await _walk_until(player, Vector3.FORWARD, func() -> bool: return player.global_position.z <= 0.1, 2.0)
 	_check("Bot: vuelve a la línea central en J2", ok and _on_piece(player, j2), str(player.global_position))
 
-	# B7-B9: J2 → C6 → C7 → META y meta.
+	# B7-B9: J2 → C6 → C7 → META y meta, que carga el Nivel 4.
 	var meta := generated.get_node("META") as Node3D
+	_begin_scene_watch()
 	ok = await _run_jumps(player,
 		[41.0 - TAKEOFF_MARGIN, 46.0 - TAKEOFF_MARGIN, 51.0 - TAKEOFF_MARGIN],
 		func() -> bool: return _on_piece(player, meta) and player.global_position.x >= 54.6, 4.0)
 	_check("Bot B7-B9: J2 → C6 → C7 → META", ok, str(player.global_position))
-	await _wait_seconds(1.0)
-	var label := GameManager.get("_message_label") as Label
-	_check("Meta: muestra «Nivel 4 próximamente»",
-		label != null and label.text == "Nivel 4 próximamente" and label.modulate.a > 0.5,
-		label.text if label != null else "")
-	_check("Meta: no cambia de escena (el Nivel 4 no existe)",
-		get_tree().current_scene == self and is_instance_valid(scene))
+	var loaded: Node = await _await_scene(NEXT_LEVEL)
+	_check("Meta: carga el Nivel 4", loaded != null)
+	_check("Meta: el GameManager registra el Nivel 4",
+		GameManager.current_level_path == NEXT_LEVEL, GameManager.current_level_path)
 	_check("Meta: el jugador sigue sobre META", _on_piece(player, meta), str(player.global_position))
+	await _discard_loaded_scene(loaded)
+	# Vuelve a esta prueba: el Nivel 4 registró su propio nivel y checkpoint.
+	GameManager.register_level(TEST_PATH)
+	GameManager.set_checkpoint(cp3.global_transform)
 	_check_int("Recorrido: las 3 frágiles caen tras pasar", collapsed[0], 3)
 	_check_int("Recorrido: sin respawns", respawns[0], 0)
 	GameManager.respawn_started.disconnect(on_respawn)
@@ -613,3 +614,44 @@ func _check_vector(label: String, actual: Vector3, expected: Vector3,
 		tolerance: float = 0.01) -> void:
 	_check("%s (%s, esperado %s)" % [label, actual, expected],
 		actual.distance_to(expected) <= tolerance, str(actual))
+
+
+# ---------------------------------------------------------------------------
+# Cambio de escena de la meta
+# ---------------------------------------------------------------------------
+
+## Desde la Fase 7 del Nivel 4 la meta carga level_4.tscn. Para que la prueba
+## sobreviva, un nodo vacío hace de escena actual: change_scene_to_file libera
+## ese nodo en lugar de la prueba.
+func _begin_scene_watch() -> void:
+	var placeholder := Node.new()
+	placeholder.name = "PlaceholderScene"
+	get_tree().root.add_child(placeholder)
+	get_tree().current_scene = placeholder
+
+
+## Espera a que la escena actual pase a ser "expected_path" y la devuelve
+## (o null si no llega en 4 s). El nodo vacío puede estar ya liberado.
+func _await_scene(expected_path: String) -> Node:
+	var loaded: Node = null
+	for i: int in 240:
+		await get_tree().process_frame
+		var current: Node = get_tree().current_scene
+		if current != null and current.scene_file_path == expected_path:
+			loaded = current
+			break
+	for i: int in 40:
+		await get_tree().physics_frame
+	return loaded
+
+
+## Libera la escena cargada por la meta y devuelve el control a la prueba.
+func _discard_loaded_scene(loaded: Node) -> void:
+	if loaded != null and is_instance_valid(loaded):
+		loaded.queue_free()
+	var placeholder: Node = get_tree().root.get_node_or_null("PlaceholderScene")
+	if placeholder != null:
+		placeholder.queue_free()
+	get_tree().current_scene = self
+	await get_tree().process_frame
+	await get_tree().process_frame

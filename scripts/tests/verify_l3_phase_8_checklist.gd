@@ -3,7 +3,7 @@ extends Node3D
 ##
 ## Comprueba los criterios de aceptación de docs/level_3/diseno.md §9 sobre el
 ## nivel ensamblado, con un Player real donde se puede, y la cadena de niveles
-## (Nivel 1 → Nivel 2 → Nivel 3 → «Nivel 4 próximamente»).
+## (Nivel 1 → Nivel 2 → Nivel 3 → Nivel 4).
 ##
 ## Ejecutar en headless (con --fixed-fps 60 va más rápido que el tiempo real):
 ##   godot --headless --fixed-fps 60 --path . res://levels/_verify_l3_phase_8.tscn --quit-after 40000
@@ -256,6 +256,10 @@ func _test_walking_crossings(level: Node3D, player: Player) -> void:
 	await _reset_crumbling(level)
 	var j2 := level.get_node("ParkourB/Generated/J2") as Node3D
 	var meta := level.get_node("ParkourB/Generated/META") as Node3D
+	# La meta se desarma mientras tanto: llegar a ella cargaría el Nivel 4.
+	# C7 la vuelve a armar y comprueba el cambio de nivel.
+	var goal := level.get_node("ParkourB/Generated/Meta") as Level2Goal
+	goal.set("_triggered", true)
 	await _place(player, j2.global_position + Vector3(-1.5, 0.35, 0))
 	ok = await _run_jumps(player,
 		[PARKOUR_B.x + 41.0 - 0.25, PARKOUR_B.x + 46.0 - 0.25, PARKOUR_B.x + 51.0 - 0.25],
@@ -322,22 +326,26 @@ func _test_restore_all_on_respawn(level: Node3D, player: Player) -> void:
 			return p.is_solid() and p.get_state() == CrumblingPlatform.State.IDLE))
 
 
-## Criterio 7 (Nivel 3): la meta muestra «Nivel 4 próximamente».
+## Criterio 7 (Nivel 3): la meta carga el Nivel 4.
 func _test_level_3_goal(level: Node3D, player: Player) -> void:
-	_check("C7: el Nivel 4 aún no existe", not ResourceLoader.exists(LEVEL_4_PATH))
+	_check("C7: el Nivel 4 existe", ResourceLoader.exists(LEVEL_4_PATH))
 	await _wait_seconds(1.2)
 	var goal := level.get_node("ParkourB/Generated/Meta") as Level2Goal
-	# La prueba C3 ya llevó al jugador andando hasta la meta: se rearma para
-	# comprobar el mensaje desde cero (la meta solo se dispara una vez).
-	_check("C7: el jugador que cruza andando C6 y C7 alcanza la meta", bool(goal.get("_triggered")))
+	_check("C7: la meta del Nivel 3 apunta al Nivel 4", goal.next_level == LEVEL_4_PATH)
+	# C3 dejó la meta desarmada: se rearma para comprobar el cambio de nivel.
 	goal.set("_triggered", false)
-	await _wait_seconds(3.0)
+	_begin_scene_watch()
 	await _place(player, goal.global_position + Vector3(0, 0.1, 0))
-	await _wait_seconds(1.0)
-	var label := GameManager.get("_message_label") as Label
-	_check("C7: la meta del Nivel 3 muestra «Nivel 4 próximamente»",
-		label != null and label.text == "Nivel 4 próximamente" and label.modulate.a > 0.5)
-	_check("C7: el Nivel 3 sigue cargado", GameManager.current_level_path == LEVEL_3_PATH)
+	var loaded: Node = await _await_scene(LEVEL_4_PATH)
+	_check("C7: la meta del Nivel 3 carga el Nivel 4", loaded != null)
+	if loaded != null:
+		var player_4 := loaded.get_node("Player") as Player
+		_check("C7: el Nivel 4 arranca con el Player en la S y en el suelo",
+			player_4.global_position.distance_to(Vector3.ZERO) < 0.1 and player_4.is_on_floor(),
+			str(player_4.global_position))
+		_check("C7: el GameManager registra el Nivel 4 con su checkpoint inicial",
+			GameManager.current_level_path == LEVEL_4_PATH and GameManager.has_checkpoint)
+	await _discard_loaded_scene(loaded)
 
 
 # ---------------------------------------------------------------------------
@@ -539,3 +547,44 @@ func _check_int(label: String, actual: int, expected: int) -> void:
 func _check_float(label: String, actual: float, expected: float, tolerance: float = 0.001) -> void:
 	_check("%s (%.4f, esperado %.4f)" % [label, actual, expected],
 		absf(actual - expected) <= tolerance)
+
+
+# ---------------------------------------------------------------------------
+# Cambio de escena de la meta
+# ---------------------------------------------------------------------------
+
+## Desde la Fase 7 del Nivel 4 la meta carga level_4.tscn. Para que la prueba
+## sobreviva, un nodo vacío hace de escena actual: change_scene_to_file libera
+## ese nodo en lugar de la prueba.
+func _begin_scene_watch() -> void:
+	var placeholder := Node.new()
+	placeholder.name = "PlaceholderScene"
+	get_tree().root.add_child(placeholder)
+	get_tree().current_scene = placeholder
+
+
+## Espera a que la escena actual pase a ser "expected_path" y la devuelve
+## (o null si no llega en 4 s). El nodo vacío puede estar ya liberado.
+func _await_scene(expected_path: String) -> Node:
+	var loaded: Node = null
+	for i: int in 240:
+		await get_tree().process_frame
+		var current: Node = get_tree().current_scene
+		if current != null and current.scene_file_path == expected_path:
+			loaded = current
+			break
+	for i: int in 40:
+		await get_tree().physics_frame
+	return loaded
+
+
+## Libera la escena cargada por la meta y devuelve el control a la prueba.
+func _discard_loaded_scene(loaded: Node) -> void:
+	if loaded != null and is_instance_valid(loaded):
+		loaded.queue_free()
+	var placeholder: Node = get_tree().root.get_node_or_null("PlaceholderScene")
+	if placeholder != null:
+		placeholder.queue_free()
+	get_tree().current_scene = self
+	await get_tree().process_frame
+	await get_tree().process_frame

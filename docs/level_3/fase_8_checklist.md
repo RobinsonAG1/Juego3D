@@ -42,6 +42,10 @@ Nivel 1 ──meta──▶ Nivel 2 ──meta──▶ Nivel 3 «Las Minas de C
 - La meta del Nivel 1 apunta a `level_2.tscn`; la del Nivel 2, a
   `level_3.tscn`; la del Nivel 3, a `level_4.tscn`, que aún no existe, así que
   muestra «Nivel 4 próximamente» y el nivel sigue cargado.
+  *Actualizado en la Fase 7 del Nivel 4:* `level_4.tscn` ya existe y la meta
+  del Nivel 3 lo carga. Las verificaciones de las Fases 6, 7 y 8 del Nivel 3
+  comprueban ahora el cambio de nivel (Player del Nivel 4 en la S, en el
+  suelo, con su checkpoint inicial). El mensaje solo se ve si falta la escena.
 - Leyenda: C = frágil (borde cian), M = móvil (violeta), resto fijas
   (naranja), META dorada.
 
@@ -139,7 +143,8 @@ godot --path .
   qué lado se detiene M6 y si el farol basta.
 - No quedan escenas de depuración ni nodos temporales en el nivel final.
 - Siguiente paso: el **Nivel 4**, cuya escena no existe todavía; su diseño
-  está en `docs/level_4/`.
+  está en `docs/level_4/`. *(Ensamblado en su Fase 7: ver
+  `docs/level_4/fase_7_ensamblado.md`.)*
 
 ## 9. Historial de commits del Nivel 3
 

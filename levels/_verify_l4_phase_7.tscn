@@ -1,0 +1,6 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="Script" path="res://scripts/tests/verify_l4_phase_7_level_4.gd" id="1_test"]
+
+[node name="VerifyL4Phase7Level4" type="Node3D"]
+script = ExtResource("1_test")
