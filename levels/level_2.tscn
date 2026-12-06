@@ -1,0 +1,65 @@
+[gd_scene load_steps=14 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level_2.gd" id="1_level"]
+[ext_resource type="PackedScene" path="res://levels/level_2/maze_1.tscn" id="2_maze1"]
+[ext_resource type="PackedScene" path="res://levels/level_2/parkour_a.tscn" id="3_parkour_a"]
+[ext_resource type="PackedScene" path="res://levels/level_2/maze_2.tscn" id="4_maze2"]
+[ext_resource type="PackedScene" path="res://levels/level_2/parkour_b.tscn" id="5_parkour_b"]
+[ext_resource type="Script" path="res://scripts/levels/level_assembler.gd" id="6_assembler"]
+[ext_resource type="PackedScene" path="res://prefabs/player/player.tscn" id="7_player"]
+[ext_resource type="PackedScene" path="res://prefabs/world/kill_zone.tscn" id="8_killzone"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_level2"]
+sky_top_color = Color(0.18, 0.27, 0.5, 1)
+sky_horizon_color = Color(0.86, 0.55, 0.35, 1)
+ground_bottom_color = Color(0.16, 0.13, 0.12, 1)
+ground_horizon_color = Color(0.62, 0.48, 0.4, 1)
+sun_angle_max = 18.0
+sun_curve = 0.12
+
+[sub_resource type="Sky" id="Sky_level2"]
+sky_material = SubResource("ProceduralSkyMaterial_level2")
+
+[sub_resource type="Environment" id="Environment_level2"]
+background_mode = 2
+sky = SubResource("Sky_level2")
+ambient_light_source = 3
+ambient_light_color = Color(0.72, 0.66, 0.58, 1)
+ambient_light_energy = 0.8
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.82, 0.68, 0.52, 1)
+fog_density = 0.006
+
+[node name="Level2" type="Node3D"]
+script = ExtResource("1_level")
+
+[node name="Maze1" parent="." instance=ExtResource("2_maze1")]
+
+[node name="ParkourA" parent="." instance=ExtResource("3_parkour_a")]
+
+[node name="Maze2" parent="." instance=ExtResource("4_maze2")]
+
+[node name="ParkourB" parent="." instance=ExtResource("5_parkour_b")]
+
+[node name="Assembler" type="Node3D" parent="."]
+script = ExtResource("6_assembler")
+sections = Array[NodePath]([NodePath("../Maze1"), NodePath("../ParkourA"), NodePath("../Maze2"), NodePath("../ParkourB")])
+offset = Vector3(1.5, 0, 0)
+
+[node name="Player" parent="." instance=ExtResource("7_player")]
+position = Vector3(0, 0.1, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_level2")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.959931, -0.610865, 0)
+light_color = Color(1, 0.82, 0.64, 1)
+light_energy = 1.35
+shadow_enabled = true
+
+[node name="KillZone" parent="." instance=ExtResource("8_killzone")]
+position = Vector3(0, -30, 0)
+size = Vector3(1, 2, 1)
