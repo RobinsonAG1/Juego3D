@@ -1,0 +1,7 @@
+[gd_scene load_steps=2 format=3]
+
+[ext_resource type="PackedScene" path="res://prefabs/world/level_goal_l2.tscn" id="1_base"]
+
+[node name="LevelGoalL4" instance=ExtResource("1_base")]
+next_level = "res://levels/level_5.tscn"
+message = "Nivel 5 próximamente"

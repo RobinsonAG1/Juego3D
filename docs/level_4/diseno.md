@@ -203,6 +203,11 @@ Coordenadas locales (Y = 0 equivale a Y = 4,5 en el mundo).
 - **Meta** en `(54, 9,0, 0)` local: `Level2Goal` con
   `next_level = "res://levels/level_5.tscn"` y
   `message = "Nivel 5 próximamente"`.
+- *Construido en la Fase 6:* prefab `level_goal_l4.tscn` y **Exit** local en
+  `(56, 9,1, 0)`, al final de la META. KillZone con el centro a Y = −6 (cara
+  superior a −5). Medido con el bot: corriendo desde el borde de J2, la
+  carrerilla y el vuelo (~0,9 s) superan la pausa de 0,8 s de M7, así que se
+  aterriza con M7 ya alejándose despacio; no da problemas.
 
 ## 7. Ensamblado (posiciones resultantes)
 

@@ -14,7 +14,7 @@ const ELEVATOR_ARROW_SCENE: PackedScene = preload("res://prefabs/world/floor_arr
 const ELEVATOR_ARROW_MATERIAL: Material = preload("res://assets/materials/mat_edge_violet.tres")
 const ELEVATOR_SOUND: AudioStream = preload("res://assets/audio/elevator_loop.wav")
 
-@export_enum("parkour_a") var section_key: String = "parkour_a"
+@export_enum("parkour_a", "parkour_b") var section_key: String = "parkour_a"
 ## Si se desactiva, se usan las tablas escritas en la propia escena.
 @export var use_data_tables: bool = true
 
@@ -56,6 +56,16 @@ func _apply_data() -> void:
 			rail_table = []
 			jump_table = Level4Data.parkour_a_jumps()
 			goal_table = []
+		"parkour_b":
+			platform_table = Level4Data.parkour_b_platforms()
+			ramp_table = []
+			moving_platform_table = Level4Data.parkour_b_moving_platforms()
+			crumbling_table = []
+			jump_pad_table = Level4Data.parkour_b_jump_pads()
+			checkpoint_table = Level4Data.parkour_b_checkpoints()
+			rail_table = []
+			jump_table = Level4Data.parkour_b_jumps()
+			goal_table = Level4Data.parkour_b_goals()
 		_:
 			push_warning("Level4Section: sección desconocida '%s'." % section_key)
 

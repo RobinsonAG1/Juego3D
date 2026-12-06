@@ -1,0 +1,61 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/levels/level_4_section.gd" id="1_section"]
+[ext_resource type="PackedScene" path="res://prefabs/world/platform_l2.tscn" id="2_platform_l2"]
+[ext_resource type="PackedScene" path="res://prefabs/world/platform.tscn" id="3_platform"]
+[ext_resource type="PackedScene" path="res://prefabs/world/checkpoint_l2.tscn" id="4_checkpoint_l2"]
+[ext_resource type="Material" path="res://assets/materials/mat_stone_white.tres" id="5_stone"]
+[ext_resource type="PackedScene" path="res://prefabs/world/level_goal_l4.tscn" id="7_goal"]
+[ext_resource type="PackedScene" path="res://prefabs/world/kill_zone.tscn" id="8_killzone"]
+[ext_resource type="PackedScene" path="res://prefabs/world/jump_pad.tscn" id="9_jump_pad"]
+
+[sub_resource type="ProceduralSkyMaterial" id="Sky_morning"]
+sky_top_color = Color(0.38, 0.62, 0.92, 1)
+sky_horizon_color = Color(0.96, 0.91, 0.78, 1)
+ground_bottom_color = Color(0.3, 0.36, 0.28, 1)
+ground_horizon_color = Color(0.96, 0.91, 0.78, 1)
+sun_angle_max = 20.0
+
+[sub_resource type="Sky" id="Sky_garden"]
+sky_material = SubResource("Sky_morning")
+
+[sub_resource type="Environment" id="Environment_garden"]
+background_mode = 2
+sky = SubResource("Sky_garden")
+ambient_light_source = 3
+ambient_light_energy = 0.8
+tonemap_mode = 2
+fog_enabled = true
+fog_light_color = Color(0.9, 0.9, 0.85, 1)
+fog_density = 0.003
+
+[node name="ParkourB" type="Node3D"]
+script = ExtResource("1_section")
+section_key = "parkour_b"
+platform_scene = ExtResource("2_platform_l2")
+floor_scene = ExtResource("3_platform")
+checkpoint_scene = ExtResource("4_checkpoint_l2")
+jump_pad_scene = ExtResource("9_jump_pad")
+goal_scene = ExtResource("7_goal")
+platform_material = ExtResource("5_stone")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_garden")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.5236, -0.7854, 0)
+light_color = Color(1, 0.9, 0.75, 1)
+light_energy = 1.1
+shadow_enabled = true
+
+[node name="Entry" type="Marker3D" parent="."]
+position = Vector3(0, 0.1, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="Exit" type="Marker3D" parent="."]
+position = Vector3(56, 9.1, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="KillZone" parent="." instance=ExtResource("8_killzone")]
+position = Vector3(28, -6, 0)
+size = Vector3(68, 2, 40)
