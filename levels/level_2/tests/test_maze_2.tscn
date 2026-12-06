@@ -1,0 +1,42 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="PackedScene" path="res://prefabs/player/player.tscn" id="1_player"]
+[ext_resource type="PackedScene" path="res://levels/level_2/maze_2.tscn" id="2_maze"]
+[ext_resource type="PackedScene" path="res://prefabs/world/kill_zone.tscn" id="3_killzone"]
+[ext_resource type="Script" path="res://scripts/levels/test_level_2_maze_2.gd" id="4_test"]
+
+[sub_resource type="ProceduralSkyMaterial" id="ProceduralSkyMaterial_test"]
+sky_top_color = Color(0.22, 0.37, 0.61, 1)
+sky_horizon_color = Color(0.71, 0.78, 0.86, 1)
+ground_bottom_color = Color(0.13, 0.15, 0.18, 1)
+ground_horizon_color = Color(0.55, 0.6, 0.66, 1)
+
+[sub_resource type="Sky" id="Sky_test"]
+sky_material = SubResource("ProceduralSkyMaterial_test")
+
+[sub_resource type="Environment" id="Environment_test"]
+background_mode = 2
+sky = SubResource("Sky_test")
+ambient_light_source = 3
+tonemap_mode = 2
+
+[node name="TestMaze2" type="Node3D"]
+script = ExtResource("4_test")
+
+[node name="WorldEnvironment" type="WorldEnvironment" parent="."]
+environment = SubResource("Environment_test")
+
+[node name="Sun" type="DirectionalLight3D" parent="."]
+rotation = Vector3(-0.959931, -0.610865, 0)
+light_energy = 1.2
+shadow_enabled = true
+
+[node name="Maze2" parent="." instance=ExtResource("2_maze")]
+
+[node name="Player" parent="." instance=ExtResource("1_player")]
+position = Vector3(-3, 0.1, 0)
+rotation = Vector3(0, -1.5708, 0)
+
+[node name="KillZone" parent="." instance=ExtResource("3_killzone")]
+position = Vector3(12, -8, 6)
+size = Vector3(40, 2, 28)

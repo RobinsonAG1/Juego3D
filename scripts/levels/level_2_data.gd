@@ -32,6 +32,18 @@ const MAZE_1_MAP: String = """#################
 #   ### #   # # E
 #################"""
 
+## Laberinto 2: 11 columnas × 7 filas (33 × 21 m).
+## La segunda línea empieza con un espacio: es la entrada abierta y debe
+## conservarse. S está en (1,1); E en (10,5), en el borde este.
+## Con start_at_origin, la casilla abierta queda en (-3, 0, 0) y E en (27, 0, 12).
+const MAZE_2_MAP: String = """###########
+ S    #   #
+# ### # # #
+# #   # # #
+# # ### ###
+# #       E
+###########"""
+
 
 ## Puntos de decisión del Laberinto 1.
 ##
@@ -50,6 +62,20 @@ static func maze_1_junctions() -> Array[Dictionary]:
 		{"cell": Vector2i(9, 5), "direction": "NORTH", "torch": Vector3(1.44, 1.35, -2.4)},
 		{"cell": Vector2i(13, 1), "direction": "SOUTH", "torch": Vector3(-1.44, 1.35, 2.4)},
 		{"cell": Vector2i(13, 7), "direction": "EAST", "torch": Vector3(2.4, 1.35, -1.44)},
+	]
+	return junctions
+
+
+## Puntos de decisión del Laberinto 2.
+##
+## (1,1) es la S: correcto ESTE, callejón SUR de 4 casillas.
+## (7,5): correcto ESTE, callejón NORTE de 8 casillas en L (4 al norte,
+## 2 al este y 2 al sur hasta el fondo).
+## La antorcha se monta en el muro contiguo a la salida correcta.
+static func maze_2_junctions() -> Array[Dictionary]:
+	var junctions: Array[Dictionary] = [
+		{"cell": Vector2i(1, 1), "direction": "EAST", "torch": Vector3(0.9, 1.35, -1.44)},
+		{"cell": Vector2i(7, 5), "direction": "EAST", "torch": Vector3(2.4, 1.35, 1.44)},
 	]
 	return junctions
 

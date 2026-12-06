@@ -30,6 +30,10 @@ const PATCH_MARGIN: float = 0.08
 ## Guías de las bifurcaciones. Si se deja vacío, usa Level2Data.maze_1_junctions().
 @export var junctions: Array[Dictionary] = []
 
+## Contraste del suelo: camino claro y callejones oscuros. El Laberinto 1 lo
+## activa; el Laberinto 2 no lo necesita y lo desactiva.
+@export var paint_floor_patches: bool = true
+
 @export var regenerate: bool = false:
 	set(value):
 		regenerate = false
@@ -104,8 +108,9 @@ func _build_guides() -> void:
 	guides.add_child(torches)
 	_set_owner(torches)
 
-	for cell: Vector2i in Level2Data.free_cells(rows):
-		_add_floor_patch(patches, cell, start, on_path.has(cell))
+	if paint_floor_patches:
+		for cell: Vector2i in Level2Data.free_cells(rows):
+			_add_floor_patch(patches, cell, start, on_path.has(cell))
 
 	var junction_data: Array[Dictionary] = junctions
 	if junction_data.is_empty():
