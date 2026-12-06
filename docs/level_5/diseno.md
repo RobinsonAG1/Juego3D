@@ -204,6 +204,9 @@ Péndulos de la Puerta: periodo 2,4 s, desfase 0,25 (0,6 s) entre ellos.
 - Tres frágiles seguidas (C3–C5): el máximo permitido.
 - **KillZone local** a Y = −6 local.
 - **Meta final** en `(84,5, 6,0, 0)` local (ver sección 8).
+- *Fase 6:* la Puerta es un bloque **macizo** desde Y = 0 (como el Bastión) y
+  las móviles usan la obsidiana de la sección con su borde violeta
+  ([fase_6_parkour_b.md](fase_6_parkour_b.md)).
 
 ## 7. Ensamblado (posiciones resultantes)
 

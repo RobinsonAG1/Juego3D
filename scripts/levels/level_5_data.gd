@@ -386,3 +386,164 @@ static func parkour_a_jumps() -> Array[Dictionary]:
 		{"name": "A7 Bastión a Pasarela", "gap": 0.0, "rise": 0.0},
 	]
 	return table
+
+
+# ---------------------------------------------------------------------------
+# Parkour B — «La Escalera del Eclipse» (vacío real)
+# ---------------------------------------------------------------------------
+# Coordenadas locales: Y = 0 es la cara superior de PlataformaCP4 (Y = 3,5 en
+# el nivel). Caer lleva a la KillZone local (Y = -6) y se reaparece en CP4,
+# CP5 o CP6.
+#
+# Recorrido en X: CP4 [0, 4] · M8 [6, 9] → [10, 13] · J1 [15, 19] · J2 [21, 27]
+# (barredora) · Rellano [29, 32] · E3 [33,5, 36,5] · Isla [38, 43] (CP5) ·
+# C3 [45, 48] · C4 [50, 53] · C5 [55,5, 58,5] · J3 [60,5, 64,5] (T2 en
+# [62,5, 64,5]) · Puerta [65,5, 79,5] (CP6, péndulos en 72 y 76) ·
+# CUMBRE [81,5, 87,5] (meta final).
+
+const GOAL_EDGE_MATERIAL: Material = preload("res://assets/materials/mat_goal.tres")
+## Alturas de las caras superiores del Parkour B.
+const B_LOW_TOP_Y: float = 0.0
+const B_STEP_TOP_Y: float = 0.5
+const B_ISLAND_TOP_Y: float = 3.0
+const B_GATE_TOP_Y: float = 6.0
+## La Puerta del Eclipse es un bloque macizo desde Y = 0 (6 m de muro): el
+## salto con trampolín nunca puede pasar por debajo.
+const B_GATE_BOTTOM_Y: float = 0.0
+const B_KILL_Y: float = -6.0
+## Desfase del segundo péndulo de la Puerta: un cuarto de periodo (0,6 s).
+const GATE_PENDULUM_OFFSET: float = 0.6
+
+
+## Plataformas fijas. La Puerta es maciza y la CUMBRE lleva borde dorado.
+static func parkour_b_platforms() -> Array[Dictionary]:
+	var gate_height: float = B_GATE_TOP_Y - B_GATE_BOTTOM_Y
+	var summit: Dictionary = _slab("CUMBRE", 84.5, 6.0, 6.0, B_GATE_TOP_Y)
+	summit["edge_material"] = GOAL_EDGE_MATERIAL
+	var table: Array[Dictionary] = [
+		_slab("PlataformaCP4", 2.0, 4.0, 4.0, B_LOW_TOP_Y),
+		_slab("J1", 17.0, 4.0, 4.0, B_STEP_TOP_Y),
+		_slab("J2", 24.0, 6.0, 6.0, B_STEP_TOP_Y),
+		_slab("Rellano", 30.5, 3.0, 3.0, B_STEP_TOP_Y),
+		_slab("Isla", 40.5, 5.0, 5.0, B_ISLAND_TOP_Y),
+		_slab("J3", 62.5, 4.0, 4.0, B_ISLAND_TOP_Y),
+		{
+			"name": "Puerta",
+			"kind": "platform",
+			"position": Vector3(72.5, B_GATE_BOTTOM_Y + gate_height * 0.5, 0.0),
+			"size": Vector3(14.0, gate_height, 4.0),
+		},
+		summit,
+	]
+	return table
+
+
+## M8: lanzadera en X de CP4 a J1 (pausas de 0,75 s > 0,68 s de salto).
+## E3: elevador del Rellano (Y = 0,5) a la Isla (Y = 3); ciclo de 6,4 s.
+static func parkour_b_moving_platforms() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "M8",
+			"position": Vector3(7.5, B_LOW_TOP_Y - PARKOUR_PLATFORM_HEIGHT * 0.5, 0.0),
+			"size": Vector3(3.0, PARKOUR_PLATFORM_HEIGHT, 3.0),
+			"travel": Vector3(4.0, 0.0, 0.0),
+			"speed": 2.0,
+			"pause_time": 0.75,
+			"phase": 0.0,
+			"centered": false,
+			"smooth": false,
+		},
+		{
+			"name": "E3",
+			"position": Vector3(35.0, B_STEP_TOP_Y - PARKOUR_PLATFORM_HEIGHT * 0.5, 0.0),
+			"size": Vector3(3.0, PARKOUR_PLATFORM_HEIGHT, 3.0),
+			"travel": Vector3(0.0, B_ISLAND_TOP_Y - B_STEP_TOP_Y, 0.0),
+			"speed": 1.25,
+			"pause_time": 1.2,
+			"phase": 0.0,
+			"centered": false,
+			"smooth": false,
+			"elevator": true,
+		},
+	]
+	return table
+
+
+## Frágiles C3, C4 y C5: tres seguidas, el máximo permitido. C4 → C5 es el
+## salto más exigente del juego (2,5 m).
+static func parkour_b_crumbling() -> Array[Dictionary]:
+	var y: float = B_ISLAND_TOP_Y - PARKOUR_PLATFORM_HEIGHT * 0.5
+	var table: Array[Dictionary] = [
+		{"name": "C3", "position": Vector3(46.5, y, 0.0), "size": Vector3(3.0, 0.5, 3.0)},
+		{"name": "C4", "position": Vector3(51.5, y, 0.0), "size": Vector3(3.0, 0.5, 3.0)},
+		{"name": "C5", "position": Vector3(57.0, y, 0.0), "size": Vector3(3.0, 0.5, 3.0)},
+	]
+	return table
+
+
+## Trampolín T2: 2 × 2, con el borde lejano a ras del borde este de J3.
+static func parkour_b_jump_pads() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "T2",
+			"position": Vector3(63.5, B_ISLAND_TOP_Y, 0.0),
+			"size": Vector3(2.0, 0.1, 2.0),
+			"launch_velocity": JUMP_PAD_VELOCITY,
+		},
+	]
+	return table
+
+
+## CP4 al principio, CP5 en la Isla (tras el elevador) y CP6 en la Puerta,
+## antes de los péndulos.
+static func parkour_b_checkpoints() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{"name": "CP4", "position": Vector3(2.0, B_LOW_TOP_Y, 0.0), "yaw_degrees": 0.0},
+		{"name": "CP5", "position": Vector3(40.5, B_ISLAND_TOP_Y, 0.0), "yaw_degrees": 0.0},
+		{"name": "CP6", "position": Vector3(67.0, B_GATE_TOP_Y, 0.0), "yaw_degrees": 0.0},
+	]
+	return table
+
+
+## Barredora en el centro de J2 y los dos péndulos de la Puerta, oscilando a
+## lo ancho y desfasados un cuarto de periodo.
+static func parkour_b_hazards() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{"name": "Barredora", "kind": "sweeper", "position": Vector3(24.0, B_STEP_TOP_Y, 0.0)},
+		{"name": "Pendulo1", "kind": "pendulum", "position": Vector3(72.0, B_GATE_TOP_Y, 0.0), "yaw_degrees": 0.0},
+		{
+			"name": "Pendulo2",
+			"kind": "pendulum",
+			"position": Vector3(76.0, B_GATE_TOP_Y, 0.0),
+			"yaw_degrees": 0.0,
+			"time_offset": GATE_PENDULUM_OFFSET,
+		},
+	]
+	return table
+
+
+## Saltos obligatorios del Parkour B. B11 es con trampolín.
+static func parkour_b_jumps() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{"name": "B1 CP4 a M8 (pausa)", "gap": 2.0, "rise": 0.0},
+		{"name": "B2 M8 (pausa lejana) a J1", "gap": 2.0, "rise": 0.5},
+		{"name": "B3 J1 a J2", "gap": 2.0, "rise": 0.0},
+		{"name": "B4 J2 a Rellano", "gap": 2.0, "rise": 0.0},
+		{"name": "B5 Rellano a E3 (abajo)", "gap": 1.5, "rise": 0.0},
+		{"name": "B6 E3 (arriba) a Isla", "gap": 1.5, "rise": 0.0},
+		{"name": "B7 Isla a C3", "gap": 2.0, "rise": 0.0},
+		{"name": "B8 C3 a C4", "gap": 2.0, "rise": 0.0},
+		{"name": "B9 C4 a C5", "gap": 2.5, "rise": 0.0},
+		{"name": "B10 C5 a J3", "gap": 2.0, "rise": 0.0},
+		{"name": "B11 T2 a Puerta (trampolín)", "gap": 1.0, "rise": 3.0, "launch_velocity": JUMP_PAD_VELOCITY},
+		{"name": "B12 Puerta a CUMBRE", "gap": 2.0, "rise": 0.0},
+	]
+	return table
+
+
+## Meta final en el centro de la CUMBRE.
+static func parkour_b_goals() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{"name": "Meta", "position": Vector3(84.5, B_GATE_TOP_Y, 0.0), "yaw_degrees": 0.0},
+	]
+	return table
