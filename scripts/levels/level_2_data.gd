@@ -18,6 +18,9 @@ const PARKOUR_CENTER_Y: float = -0.25
 const PIT_TOP_Y: float = -2.0
 const PIT_CENTER_Y: float = -2.25
 
+## Borde dorado de la plataforma META.
+const GOAL_EDGE_MATERIAL: Material = preload("res://assets/materials/mat_goal.tres")
+
 ## Laberinto 1: 17 columnas × 11 filas (51 × 33 m).
 ## S está en (1,1) y E en (16,9). Con start_at_origin, E queda en (45, 0, 24).
 const MAZE_1_MAP: String = """#################
@@ -387,5 +390,145 @@ static func parkour_a_jumps() -> Array[Dictionary]:
 		{"name": "A3 P2 a M2", "gap": 2.0, "rise": 0.0},
 		{"name": "A4 M2 a P3", "gap": 2.0, "rise": 0.0},
 		{"name": "A5 P3 a pasarela", "gap": 0.0, "rise": 0.0},
+	]
+	return table
+
+
+# ---------------------------------------------------------------------------
+# Parkour B
+# ---------------------------------------------------------------------------
+# Coordenadas locales: Entry en X = 0 (borde de CP2), línea central Z = 0.
+# CP2, J1, M3 e isla están a Y = 0; J2, M4 y META suben +0,5.
+
+## Plataformas fijas del Parkour B. META lleva borde dorado.
+static func parkour_b_platforms() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "PlataformaCP2",
+			"kind": "platform",
+			"position": Vector3(2.0, PARKOUR_CENTER_Y, 0.0),
+			"size": Vector3(4.0, PARKOUR_PLATFORM_HEIGHT, 4.0),
+		},
+		{
+			"name": "J1",
+			"kind": "platform",
+			"position": Vector3(7.5, PARKOUR_CENTER_Y, 0.0),
+			"size": Vector3(3.0, PARKOUR_PLATFORM_HEIGHT, 3.0),
+		},
+		{
+			"name": "Isla",
+			"kind": "platform",
+			"position": Vector3(22.5, PARKOUR_CENTER_Y, 0.0),
+			"size": Vector3(5.0, PARKOUR_PLATFORM_HEIGHT, 5.0),
+		},
+		{
+			"name": "J2",
+			"kind": "platform",
+			"position": Vector3(29.0, 0.25, 0.0),
+			"size": Vector3(4.0, PARKOUR_PLATFORM_HEIGHT, 4.0),
+		},
+		{
+			"name": "META",
+			"kind": "platform",
+			"position": Vector3(40.0, 0.25, 0.0),
+			"size": Vector3(4.0, PARKOUR_PLATFORM_HEIGHT, 4.0),
+			"edge_material": GOAL_EDGE_MATERIAL,
+		},
+	]
+	return table
+
+
+## M3 es una lanzadera rápida en X; M4 es una lateral en Z con phase 0,5.
+## Ambas se detienen lo suficiente para saltar en pausa.
+static func parkour_b_moving_platforms() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "M3",
+			"position": Vector3(12.5, PARKOUR_CENTER_Y, 0.0),
+			"size": Vector3(3.0, PARKOUR_PLATFORM_HEIGHT, 3.0),
+			"travel": Vector3(4.0, 0.0, 0.0),
+			"speed": 2.0,
+			"pause_time": 1.0,
+			"phase": 0.0,
+			"centered": false,
+			"smooth": false,
+		},
+		{
+			"name": "M4",
+			"position": Vector3(34.5, 0.25, 0.0),
+			"size": Vector3(3.0, PARKOUR_PLATFORM_HEIGHT, 4.0),
+			"travel": Vector3(0.0, 0.0, 4.0),
+			"speed": 1.5,
+			"pause_time": 0.75,
+			"phase": 0.5,
+			"centered": true,
+			"smooth": false,
+		},
+	]
+	return table
+
+
+## CP2 al inicio del Parkour B y CP3 en el centro de la isla.
+static func parkour_b_checkpoints() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "CP2",
+			"position": Vector3(2.0, PARKOUR_TOP_Y, 0.0),
+			"yaw_degrees": 0.0,
+		},
+		{
+			"name": "CP3",
+			"position": Vector3(22.5, PARKOUR_TOP_Y, 0.0),
+			"yaw_degrees": 0.0,
+		},
+	]
+	return table
+
+
+## Rieles violeta flotantes bajo la trayectoria de M3 y M4, sin suelo.
+## Los postes de 1 m llegan justo a la cara inferior de cada móvil.
+static func parkour_b_rails() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "RailM3",
+			"position": Vector3(14.5, -1.5, 0.0),
+			"length": 4.0,
+			"yaw_degrees": 0.0,
+			"posts": true,
+			"post_height": 1.0,
+		},
+		{
+			"name": "RailM4",
+			"position": Vector3(34.5, -1.0, 0.0),
+			"length": 4.0,
+			"yaw_degrees": 90.0,
+			"posts": true,
+			"post_height": 1.0,
+		},
+	]
+	return table
+
+
+## Saltos obligatorios del Parkour B. B4 es el único con desnivel (+0,5).
+static func parkour_b_jumps() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{"name": "B1 CP2 a J1", "gap": 2.0, "rise": 0.0},
+		{"name": "B2 J1 a M3", "gap": 2.0, "rise": 0.0},
+		{"name": "B3 M3 a isla", "gap": 2.0, "rise": 0.0},
+		{"name": "B4 isla a J2", "gap": 2.0, "rise": 0.5},
+		{"name": "B5 J2 a M4", "gap": 2.0, "rise": 0.0},
+		{"name": "B6 M4 a META", "gap": 2.0, "rise": 0.0},
+	]
+	return table
+
+
+## Meta del Parkour B sobre la plataforma META (superficie en Y = 0,5).
+static func parkour_b_goals() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "Meta",
+			"position": Vector3(40.0, 0.5, 0.0),
+			"yaw_degrees": 0.0,
+		},
 	]
 	return table

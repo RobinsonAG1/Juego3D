@@ -9,7 +9,7 @@ extends ParkourSection
 ##
 ## Para previsualizar en el editor, activa "Regenerate" en el Inspector.
 
-@export_enum("parkour_a") var section_key: String = "parkour_a"
+@export_enum("parkour_a", "parkour_b") var section_key: String = "parkour_a"
 ## Si se desactiva, se usan las tablas escritas en la propia escena.
 @export var use_data_tables: bool = true
 
@@ -32,5 +32,14 @@ func _apply_data() -> void:
 			checkpoint_table = Level2Data.parkour_a_checkpoints()
 			rail_table = Level2Data.parkour_a_rails()
 			jump_table = Level2Data.parkour_a_jumps()
+			goal_table = []
+		"parkour_b":
+			platform_table = Level2Data.parkour_b_platforms()
+			ramp_table = []
+			moving_platform_table = Level2Data.parkour_b_moving_platforms()
+			checkpoint_table = Level2Data.parkour_b_checkpoints()
+			rail_table = Level2Data.parkour_b_rails()
+			jump_table = Level2Data.parkour_b_jumps()
+			goal_table = Level2Data.parkour_b_goals()
 		_:
 			push_warning("Level2Section: sección desconocida '%s'." % section_key)

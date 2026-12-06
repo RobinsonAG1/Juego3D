@@ -16,7 +16,11 @@ extends Node3D
 ##   checkpoint_table:       name, position (a ras de suelo), yaw_degrees
 ##   rail_table:             name, position (centro de la tira), length, yaw_degrees,
 ##                           posts, post_height
+##   goal_table:             name, position (a ras de suelo), yaw_degrees
 ##   jump_table:             name, gap, rise
+##
+## Las plataformas aceptan "edge_material" opcional; si falta, conservan el
+## borde de su escena.
 ##
 ## "Regenerate" reconstruye la sección en el editor.
 
@@ -30,6 +34,7 @@ const GENERATED_NAME := "Generated"
 @export var moving_platform_scene: PackedScene = preload("res://prefabs/world/moving_platform.tscn")
 @export var rail_scene: PackedScene = preload("res://prefabs/world/rail.tscn")
 @export var rail_post_scene: PackedScene = preload("res://prefabs/world/rail_post.tscn")
+@export var goal_scene: PackedScene
 
 @export_group("Materiales")
 @export var platform_material: Material = preload("res://assets/materials/mat_platform.tres")
@@ -42,6 +47,7 @@ const GENERATED_NAME := "Generated"
 @export var moving_platform_table: Array[Dictionary] = []
 @export var checkpoint_table: Array[Dictionary] = []
 @export var rail_table: Array[Dictionary] = []
+@export var goal_table: Array[Dictionary] = []
 @export var jump_table: Array[Dictionary] = []
 
 @export_group("Validación")
@@ -85,6 +91,8 @@ func build() -> void:
 		_spawn_checkpoint(root, data)
 	for data: Dictionary in rail_table:
 		_spawn_rail(root, data)
+	for data: Dictionary in goal_table:
+		_spawn_goal(root, data)
 
 
 func _spawn_platform(parent: Node3D, data: Dictionary) -> void:
@@ -102,6 +110,9 @@ func _spawn_platform(parent: Node3D, data: Dictionary) -> void:
 	platform.size = data.get("size", Vector3.ONE) as Vector3
 	platform.position = data.get("position", Vector3.ZERO) as Vector3
 	platform.surface_material = floor_material if use_floor else platform_material
+	var custom_edge := data.get("edge_material") as Material
+	if custom_edge != null:
+		platform.edge_material = custom_edge
 
 	parent.add_child(platform)
 	_set_owner_recursive(platform)
@@ -198,6 +209,23 @@ func _spawn_rail(parent: Node3D, data: Dictionary) -> void:
 			group.add_child(post)
 
 	_set_owner_recursive(group)
+
+
+## Coloca una meta (LevelGoal) sobre la plataforma correspondiente.
+func _spawn_goal(parent: Node3D, data: Dictionary) -> void:
+	if goal_scene == null:
+		return
+
+	var goal: Node3D = goal_scene.instantiate() as Node3D
+	if goal == null:
+		return
+
+	goal.name = String(data.get("name", "Goal"))
+	goal.position = data.get("position", Vector3.ZERO) as Vector3
+	goal.rotation.y = deg_to_rad(float(data.get("yaw_degrees", 0.0)))
+
+	parent.add_child(goal)
+	_set_owner_recursive(goal)
 
 
 ## Comprueba cada salto contra los límites del jugador.
