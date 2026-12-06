@@ -1,0 +1,88 @@
+[gd_scene load_steps=12 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/lever.gd" id="1_lever"]
+[ext_resource type="Material" path="res://assets/materials/mat_iron.tres" id="2_iron"]
+[ext_resource type="Material" path="res://assets/materials/mat_lever.tres" id="3_idle"]
+[ext_resource type="Material" path="res://assets/materials/mat_lever_active.tres" id="4_active"]
+[ext_resource type="Material" path="res://assets/materials/mat_lever_beam.tres" id="5_beam"]
+[ext_resource type="AudioStream" path="res://assets/audio/lever.wav" id="6_sound"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_base"]
+size = Vector3(0.7, 0.5, 0.5)
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_handle"]
+top_radius = 0.05
+bottom_radius = 0.06
+height = 0.9
+
+[sub_resource type="SphereMesh" id="SphereMesh_knob"]
+radius = 0.12
+height = 0.24
+
+[sub_resource type="CylinderMesh" id="CylinderMesh_beam"]
+top_radius = 0.18
+bottom_radius = 0.18
+height = 8.0
+radial_segments = 12
+rings = 1
+cap_top = false
+cap_bottom = false
+
+[sub_resource type="CylinderShape3D" id="CylinderShape_trigger"]
+radius = 1.0
+height = 2.0
+
+[node name="Lever" type="Area3D"]
+collision_layer = 4
+collision_mask = 2
+monitoring = true
+monitorable = false
+script = ExtResource("1_lever")
+idle_material = ExtResource("3_idle")
+active_material = ExtResource("4_active")
+activation_sound = ExtResource("6_sound")
+handle_angle = 50.0
+throw_time = 0.25
+idle_color = Color(1, 0.65, 0.1, 1)
+active_color = Color(0.3, 1, 0.4, 1)
+
+[node name="Base" type="MeshInstance3D" parent="."]
+position = Vector3(0, 0.25, 0)
+mesh = SubResource("BoxMesh_base")
+material_override = ExtResource("2_iron")
+
+[node name="Pivot" type="Node3D" parent="."]
+position = Vector3(0, 0.5, 0)
+
+[node name="Handle" type="MeshInstance3D" parent="Pivot"]
+position = Vector3(0, 0.45, 0)
+mesh = SubResource("CylinderMesh_handle")
+material_override = ExtResource("3_idle")
+
+[node name="Knob" type="MeshInstance3D" parent="Pivot"]
+position = Vector3(0, 0.92, 0)
+mesh = SubResource("SphereMesh_knob")
+material_override = ExtResource("3_idle")
+
+[node name="Light" type="OmniLight3D" parent="."]
+position = Vector3(0, 1.4, 0)
+light_color = Color(1, 0.65, 0.1, 1)
+light_energy = 1.5
+omni_range = 4.5
+
+[node name="Beam" type="MeshInstance3D" parent="."]
+position = Vector3(0, 4, 0)
+cast_shadow = 0
+mesh = SubResource("CylinderMesh_beam")
+material_override = ExtResource("5_beam")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+position = Vector3(0, 1, 0)
+shape = SubResource("CylinderShape_trigger")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+position = Vector3(0, 0.8, 0)
+stream = ExtResource("6_sound")
+volume_db = -2.0
+unit_size = 4.0
+max_distance = 20.0

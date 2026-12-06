@@ -1,0 +1,57 @@
+[gd_scene load_steps=8 format=3]
+
+[ext_resource type="Script" path="res://scripts/world/crumbling_platform.gd" id="1_crumbling"]
+[ext_resource type="Material" path="res://assets/materials/mat_quartz.tres" id="2_surface"]
+[ext_resource type="Material" path="res://assets/materials/mat_edge_cyan.tres" id="3_edge"]
+[ext_resource type="AudioStream" path="res://assets/audio/crumble.wav" id="4_sound"]
+
+[sub_resource type="BoxMesh" id="BoxMesh_default"]
+size = Vector3(3, 0.5, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape_default"]
+size = Vector3(3, 0.5, 3)
+
+[sub_resource type="BoxShape3D" id="BoxShape_sensor"]
+size = Vector3(3, 0.3, 3)
+
+[node name="CrumblingPlatform" type="StaticBody3D"]
+collision_layer = 1
+collision_mask = 0
+script = ExtResource("1_crumbling")
+size = Vector3(3, 0.5, 3)
+surface_material = ExtResource("2_surface")
+edge_material = ExtResource("3_edge")
+edge_width = 0.08
+collapse_delay = 0.7
+fall_time = 0.3
+fall_distance = 1.0
+respawn_time = 3.0
+restore_time = 0.3
+shake_amplitude = 0.05
+reset_on_respawn = true
+crumble_sound = ExtResource("4_sound")
+
+[node name="Visual" type="Node3D" parent="."]
+
+[node name="Mesh" type="MeshInstance3D" parent="Visual"]
+mesh = SubResource("BoxMesh_default")
+material_override = ExtResource("2_surface")
+
+[node name="Collision" type="CollisionShape3D" parent="."]
+shape = SubResource("BoxShape_default")
+
+[node name="Sensor" type="Area3D" parent="."]
+collision_layer = 4
+collision_mask = 2
+monitoring = true
+monitorable = false
+
+[node name="Shape" type="CollisionShape3D" parent="Sensor"]
+position = Vector3(0, 0.4, 0)
+shape = SubResource("BoxShape_sensor")
+
+[node name="Sound" type="AudioStreamPlayer3D" parent="."]
+stream = ExtResource("4_sound")
+volume_db = -3.0
+unit_size = 4.0
+max_distance = 18.0
