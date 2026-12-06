@@ -78,7 +78,8 @@ Laberinto 1 ──► Parkour A ──────► Laberinto 2 ──► Park
 
 Guías (fase 1 cian hacia la palanca, fase 2 dorada hacia la salida):
 (1,1) SUR · (7,1) ESTE · (9,11) OESTE · (1,9) NORTE y luego ESTE ·
-(9,11) ESTE · (19,11) ESTE.
+(9,11) ESTE · (19,11) ESTE. *(Fase 3: se añade (1,9) ESTE en la fase 2 para
+cubrir también ese cruce a la vuelta.)*
 
 - Es el laberinto más largo del juego **si no se observa**. W1 está junto a la
   palanca: quien lo ve vuelve en la mitad de tiempo.
