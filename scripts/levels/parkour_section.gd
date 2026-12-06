@@ -19,7 +19,11 @@ extends Node3D
 ##   rail_table:             name, position (centro de la tira), length, yaw_degrees,
 ##                           posts, post_height
 ##   goal_table:             name, position (a ras de suelo), yaw_degrees
-##   jump_table:             name, gap, rise
+##   jump_pad_table:         name, position (centro, a ras de la cara superior de su
+##                           plataforma) y, opcionales, size y launch_velocity
+##   jump_table:             name, gap, rise y, opcional, launch_velocity (salto
+##                           con trampolín: se valida con esa velocidad vertical
+##                           y sin el límite de subida "max_rise")
 ##
 ## Las plataformas aceptan "edge_material" opcional; si falta, conservan el
 ## borde de su escena.
@@ -35,6 +39,7 @@ const GENERATED_NAME := "Generated"
 @export var checkpoint_scene: PackedScene = preload("res://prefabs/world/checkpoint.tscn")
 @export var moving_platform_scene: PackedScene = preload("res://prefabs/world/moving_platform.tscn")
 @export var crumbling_platform_scene: PackedScene = preload("res://prefabs/world/crumbling_platform.tscn")
+@export var jump_pad_scene: PackedScene = preload("res://prefabs/world/jump_pad.tscn")
 @export var rail_scene: PackedScene = preload("res://prefabs/world/rail.tscn")
 @export var rail_post_scene: PackedScene = preload("res://prefabs/world/rail_post.tscn")
 @export var goal_scene: PackedScene
@@ -49,6 +54,7 @@ const GENERATED_NAME := "Generated"
 @export var ramp_table: Array[Dictionary] = []
 @export var moving_platform_table: Array[Dictionary] = []
 @export var crumbling_table: Array[Dictionary] = []
+@export var jump_pad_table: Array[Dictionary] = []
 @export var checkpoint_table: Array[Dictionary] = []
 @export var rail_table: Array[Dictionary] = []
 @export var goal_table: Array[Dictionary] = []
@@ -93,6 +99,8 @@ func build() -> void:
 		_spawn_moving_platform(root, data)
 	for data: Dictionary in crumbling_table:
 		_spawn_crumbling_platform(root, data)
+	for data: Dictionary in jump_pad_table:
+		_spawn_jump_pad(root, data)
 	for data: Dictionary in checkpoint_table:
 		_spawn_checkpoint(root, data)
 	for data: Dictionary in rail_table:
@@ -206,6 +214,27 @@ func _spawn_crumbling_platform(parent: Node3D, data: Dictionary) -> void:
 	_set_owner_recursive(platform)
 
 
+## Trampolín: conserva materiales, sonido y velocidad de su escena salvo que
+## la tabla indique "size" o "launch_velocity".
+func _spawn_jump_pad(parent: Node3D, data: Dictionary) -> void:
+	if jump_pad_scene == null:
+		return
+
+	var pad: JumpPad = jump_pad_scene.instantiate() as JumpPad
+	if pad == null:
+		return
+
+	pad.name = String(data.get("name", "JumpPad"))
+	pad.position = data.get("position", Vector3.ZERO) as Vector3
+	if data.has("size"):
+		pad.size = data.size as Vector3
+	if data.has("launch_velocity"):
+		pad.launch_velocity = float(data.launch_velocity)
+
+	parent.add_child(pad)
+	_set_owner_recursive(pad)
+
+
 ## Crea una tira emisiva y, opcionalmente, un poste en cada extremo.
 ## El grupo gira con "yaw_degrees"; la tira se estira en su X local.
 func _spawn_rail(parent: Node3D, data: Dictionary) -> void:
@@ -269,6 +298,11 @@ func validate_jumps() -> bool:
 		var gap: float = float(data.get("gap", 0.0))
 		var rise: float = float(data.get("rise", 0.0))
 
+		if data.has("launch_velocity"):
+			if not _validate_launch(label, gap, rise, float(data.launch_velocity)):
+				ok = false
+			continue
+
 		if gap > allowed_distance + 0.001:
 			push_error("%s (%s): hueco %.2f m > %.2f m permitidos (%.0f %% de %.2f m)." % [
 				name, label, gap, allowed_distance, max_distance_ratio * 100.0, max_distance
@@ -297,12 +331,30 @@ func validate_jumps() -> bool:
 
 
 ## Alcance horizontal al aterrizar "rise" metros más arriba.
-func _reach_for_rise(rise: float) -> float:
-	var discriminant: float = jump_velocity * jump_velocity - 2.0 * gravity * rise
+func _reach_for_rise(rise: float, vertical_velocity: float = -1.0) -> float:
+	var v: float = jump_velocity if vertical_velocity < 0.0 else vertical_velocity
+	var discriminant: float = v * v - 2.0 * gravity * rise
 	if discriminant < 0.0:
 		return 0.0
-	var landing_time: float = (jump_velocity + sqrt(discriminant)) / gravity
+	var landing_time: float = (v + sqrt(discriminant)) / gravity
 	return run_speed * landing_time
+
+
+## Salto con trampolín: el vértice debe superar la subida y el hueco debe
+## quedar dentro del alcance al aterrizar a esa altura.
+func _validate_launch(label: String, gap: float, rise: float, vertical_velocity: float) -> bool:
+	var apex: float = (vertical_velocity * vertical_velocity) / (2.0 * gravity)
+	var ok: bool = true
+	if rise >= apex:
+		push_error("%s (%s): subida %.2f m ≥ vértice del trampolín %.2f m." % [name, label, rise, apex])
+		ok = false
+	var reach: float = _reach_for_rise(rise, vertical_velocity)
+	if gap > reach + 0.001:
+		push_error("%s (%s): salto con trampolín imposible (hueco %.2f m, alcance %.2f m)." % [
+			name, label, gap, reach
+		])
+		ok = false
+	return ok
 
 
 func _clear() -> void:

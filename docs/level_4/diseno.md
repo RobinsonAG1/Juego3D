@@ -99,6 +99,11 @@ Laberinto 1 ──► Parkour A ──► CP1 ──► Laberinto 2 ──► Pa
   Los pilares llegan hasta el foso: desde abajo no hay huecos donde quedarse
   atascado ni forma de trepar.
 - Trampolín T1: borde lejano a ras del borde de P1; hueco de 1,0 m hasta P2.
+- *Construido en la Fase 4:* el suelo del foso queda a **Y = −2,5** (no −2)
+  para que el jugador (1,8 m) quepa bajo Pad y P1 (cara inferior a −0,5).
+  Del foso se sale por la rampa (5,5 m, 24,4°) hasta una repisa junto al Pad.
+  T1 lanza a 3,73 m medidos (3,84 teóricos); andando aterriza en P2 a 0,4 m
+  del borde, corriendo a 2,65 m.
 
 | Elevador | `travel` | `speed` | `pause_time` | Ciclo | Espera máxima |
 |---|---|---:|---:|---:|---:|

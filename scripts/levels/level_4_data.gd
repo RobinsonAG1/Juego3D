@@ -19,6 +19,23 @@ const LOW_WALL_SYMBOL: String = "="
 ## 0,8 m = 62,6 % de la altura de salto (1,28 m): se sube desde parado.
 const LOW_WALL_HEIGHT: float = 0.8
 
+const PARKOUR_PLATFORM_HEIGHT: float = 0.5
+const PARKOUR_TOP_Y: float = 0.0
+const PARKOUR_CENTER_Y: float = -0.25
+## Foso a 2,5 m (el diseño proponía 2 m): así el jugador (1,8 m) cabe debajo
+## de las plataformas de 0,5 m (Pad, P1, repisa) y nunca queda encajonado,
+## igual que en los Niveles 2 y 3. Desde él no se alcanza nada saltando
+## (altura de salto 1,28 m).
+const PIT_TOP_Y: float = -2.5
+const PIT_CENTER_Y: float = -2.75
+const PIT_WALL_CENTER_Y: float = -1.25
+const PIT_WALL_HEIGHT: float = 2.5
+## Alturas de las terrazas del Parkour A.
+const TERRACE_TOP_Y: float = 3.0
+const UPPER_TOP_Y: float = 4.5
+## Velocidad de los trampolines (vértice 3,84 m).
+const JUMP_PAD_VELOCITY: float = 13.0
+
 ## Laberinto 1 — «El Seto del Jardinero»: 19 × 13 casillas (57 × 39 m).
 ## S en (1,1) y E en (18,11). Muros bajos W1 (1,2), W2 (5,8) y W3 (14,11).
 ## Con start_at_origin, E queda en (51, 0, 30).
@@ -177,3 +194,164 @@ static func route_with_walls(rows: PackedStringArray, jumpable: Array[Vector2i])
 			chars.append(ch)
 		edited.append("".join(chars))
 	return route(edited, false)
+
+
+# ---------------------------------------------------------------------------
+# Parkour A — «Las Terrazas» (foso recuperable)
+# ---------------------------------------------------------------------------
+# Coordenadas locales: Entry en X = 0, línea central Z = 0. Pad y P1 tienen la
+# cara superior en Y = 0; P2 y P3 son pilares macizos hasta Y = 3; E1 sube de
+# 3 a 4,5; P4 (CP1) y la pasarela están a Y = 4,5.
+#
+# Recorrido en X: Pad [0, 4] · P1 [5,5, 9,5] (T1 en [7,5, 9,5]) ·
+# P2 [10,5, 16,5] · P3 [18,5, 22,5] · E1 [24, 27] · P4 [28,5, 32,5] ·
+# Pasarela [32,5, 38,5].
+
+## Pilar macizo desde el suelo del foso hasta "top_y".
+static func _pillar(pillar_name: String, center_x: float, size_x: float, top_y: float) -> Dictionary:
+	var height: float = top_y - PIT_TOP_Y
+	return {
+		"name": pillar_name,
+		"kind": "platform",
+		"position": Vector3(center_x, PIT_TOP_Y + height * 0.5, 0.0),
+		"size": Vector3(size_x, height, 4.0),
+	}
+
+
+## Plataformas, pilares, foso, repisa y paredes de contención.
+static func parkour_a_platforms() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "Pad",
+			"kind": "platform",
+			"position": Vector3(2.0, PARKOUR_CENTER_Y, 0.0),
+			"size": Vector3(4.0, PARKOUR_PLATFORM_HEIGHT, 4.0),
+		},
+		{
+			"name": "P1",
+			"kind": "platform",
+			"position": Vector3(7.5, PARKOUR_CENTER_Y, 0.0),
+			"size": Vector3(4.0, PARKOUR_PLATFORM_HEIGHT, 4.0),
+		},
+		_pillar("P2", 13.5, 6.0, TERRACE_TOP_Y),
+		_pillar("P3", 20.5, 4.0, TERRACE_TOP_Y),
+		_pillar("P4", 30.5, 4.0, UPPER_TOP_Y),
+		{
+			"name": "Pasarela",
+			"kind": "platform",
+			"position": Vector3(35.5, UPPER_TOP_Y - PARKOUR_PLATFORM_HEIGHT * 0.5, 0.0),
+			"size": Vector3(6.0, PARKOUR_PLATFORM_HEIGHT, 3.0),
+		},
+		{
+			"name": "Repisa",
+			"kind": "platform",
+			"position": Vector3(2.0, PARKOUR_CENTER_Y, 3.5),
+			"size": Vector3(4.0, PARKOUR_PLATFORM_HEIGHT, 3.0),
+		},
+		{
+			"name": "Foso",
+			"kind": "floor",
+			"position": Vector3(16.25, PIT_CENTER_Y, 0.0),
+			"size": Vector3(32.5, 0.5, 12.0),
+		},
+		{
+			"name": "ParedNorte",
+			"kind": "wall",
+			"position": Vector3(16.25, PIT_WALL_CENTER_Y, -6.25),
+			"size": Vector3(33.0, PIT_WALL_HEIGHT, 0.5),
+		},
+		{
+			"name": "ParedSur",
+			"kind": "wall",
+			"position": Vector3(16.25, PIT_WALL_CENTER_Y, 6.25),
+			"size": Vector3(33.0, PIT_WALL_HEIGHT, 0.5),
+		},
+		{
+			"name": "ParedEste",
+			"kind": "wall",
+			"position": Vector3(32.75, PIT_WALL_CENTER_Y, 0.0),
+			"size": Vector3(0.5, PIT_WALL_HEIGHT, 12.5),
+		},
+		{
+			"name": "ParedOeste",
+			"kind": "wall",
+			"position": Vector3(-0.25, PIT_WALL_CENTER_Y, 0.0),
+			"size": Vector3(0.5, PIT_WALL_HEIGHT, 12.5),
+		},
+	]
+	return table
+
+
+## Rampa de regreso: arranca en el suelo del foso (X = 9,5) y sube hacia el
+## oeste (yaw 180) hasta el borde este de la repisa (X = 4, Y = 0).
+static func parkour_a_ramps() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "RampaFoso",
+			"position": Vector3(9.5, PIT_TOP_Y, 3.5),
+			"yaw_degrees": 180.0,
+			"run": 5.5,
+			"rise": 2.5,
+			"width": 3.0,
+			"thickness": 0.4,
+		},
+	]
+	return table
+
+
+## Trampolín T1: 2 × 2, con el borde lejano a ras del borde de P1 (X = 9,5).
+static func parkour_a_jump_pads() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "T1",
+			"position": Vector3(8.5, PARKOUR_TOP_Y, 0.0),
+			"size": Vector3(2.0, 0.1, 2.0),
+			"launch_velocity": JUMP_PAD_VELOCITY,
+		},
+	]
+	return table
+
+
+## Elevador E1: sube 1,5 m de P3 (Y = 3) a P4 (Y = 4,5). Ciclo de 6 s.
+## "elevator" marca las móviles verticales: llevan flecha y zumbido.
+static func parkour_a_moving_platforms() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "E1",
+			"position": Vector3(25.5, TERRACE_TOP_Y - PARKOUR_PLATFORM_HEIGHT * 0.5, 0.0),
+			"size": Vector3(3.0, PARKOUR_PLATFORM_HEIGHT, 3.0),
+			"travel": Vector3(0.0, UPPER_TOP_Y - TERRACE_TOP_Y, 0.0),
+			"speed": 1.0,
+			"pause_time": 1.5,
+			"phase": 0.0,
+			"centered": false,
+			"smooth": false,
+			"elevator": true,
+		},
+	]
+	return table
+
+
+## CP1 en el centro de P4, un pilar fijo.
+static func parkour_a_checkpoints() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{
+			"name": "CP1",
+			"position": Vector3(30.5, UPPER_TOP_Y, 0.0),
+			"yaw_degrees": 0.0,
+		},
+	]
+	return table
+
+
+## Saltos obligatorios del Parkour A. A2 es con trampolín; A6 es continuo.
+static func parkour_a_jumps() -> Array[Dictionary]:
+	var table: Array[Dictionary] = [
+		{"name": "A1 Pad a P1", "gap": 1.5, "rise": 0.0},
+		{"name": "A2 T1 a P2 (trampolín)", "gap": 1.0, "rise": 3.0, "launch_velocity": JUMP_PAD_VELOCITY},
+		{"name": "A3 P2 a P3", "gap": 2.0, "rise": 0.0},
+		{"name": "A4 P3 a E1 (abajo)", "gap": 1.5, "rise": 0.0},
+		{"name": "A5 E1 (arriba) a P4", "gap": 1.5, "rise": 0.0},
+		{"name": "A6 P4 a pasarela", "gap": 0.0, "rise": 0.0},
+	]
+	return table
