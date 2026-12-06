@@ -27,12 +27,16 @@ extends CharacterBody3D
 @export_range(0.0, 0.5, 0.01) var coyote_time: float = 0.12
 @export_range(0.0, 0.5, 0.01) var jump_buffer_time: float = 0.10
 @export_range(1.0, 100.0, 0.5) var max_fall_speed: float = 25.0
+## Tras un lanzamiento (trampolín) no se puede saltar durante este tiempo, para
+## que un salto pulsado justo después no sustituya el impulso por uno menor.
+@export_range(0.0, 0.5, 0.01) var launch_lock_time: float = 0.15
 
 @onready var camera_pivot: Node3D = $CameraPivot
 @onready var visual: Node3D = $Visual
 
 var _coyote_timer: float = 0.0
 var _jump_buffer_timer: float = 0.0
+var _launch_lock_timer: float = 0.0
 
 
 func _ready() -> void:
@@ -48,7 +52,29 @@ func _physics_process(delta: float) -> void:
 	move_and_slide()
 
 
+## Impulso vertical externo (trampolín). Conserva la velocidad horizontal.
+## Anula el coyote time y el jump buffer, y bloquea el salto durante
+## "launch_lock_time": en el paso siguiente el jugador aún cuenta como en el
+## suelo y un salto pulsado entonces recortaría el impulso.
+func launch(vertical_velocity: float) -> void:
+	velocity.y = vertical_velocity
+	_coyote_timer = 0.0
+	_jump_buffer_timer = 0.0
+	_launch_lock_timer = launch_lock_time
+
+
+## true durante el bloqueo de salto que sigue a launch().
+func is_launch_locked() -> bool:
+	return _launch_lock_timer > 0.0
+
+
 func _update_jump_timers(delta: float) -> void:
+	if _launch_lock_timer > 0.0:
+		_launch_lock_timer = maxf(_launch_lock_timer - delta, 0.0)
+		_coyote_timer = 0.0
+		_jump_buffer_timer = 0.0
+		return
+
 	# Coyote time: margen para saltar justo después de dejar una superficie.
 	if is_on_floor():
 		_coyote_timer = coyote_time
@@ -63,13 +89,16 @@ func _update_jump_timers(delta: float) -> void:
 
 
 func _apply_gravity(delta: float) -> void:
-	if is_on_floor():
+	# Recién lanzado aún cuenta como en el suelo: la gravedad ya actúa.
+	if is_on_floor() and _launch_lock_timer <= 0.0:
 		return
 
 	velocity.y = maxf(velocity.y - gravity * delta, -max_fall_speed)
 
 
 func _try_jump() -> void:
+	if _launch_lock_timer > 0.0:
+		return
 	if _jump_buffer_timer <= 0.0 or _coyote_timer <= 0.0:
 		return
 

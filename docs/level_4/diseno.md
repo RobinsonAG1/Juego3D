@@ -179,7 +179,9 @@ Coordenadas locales (Y = 0 equivale a Y = 4,5 en el mundo).
 | B8 | J4 → META | 2,0 | +0,5 | 54,9 % |
 
 - Las llegadas de trampolín (J2, J4) tienen 6 m de fondo: el peor lanzamiento
-  aterriza a 4,2 m del borde.
+  aterriza a 4,2 m del borde. *Medido en la Fase 2:* el más profundo aterriza
+  a 2,70 m, porque desde el borde lejano la cápsula roza la cara del pilar al
+  subir ([fase_2_prefabs.md](fase_2_prefabs.md) §5). Se mantienen los 6 m.
 - Se espera al elevador sobre la Isla (fija, con CP3).
 - **KillZone local** a Y = −6 local. Caer desde J4 (8,5 m) tarda ~1,6 s.
 - **Meta** en `(54, 9,0, 0)` local: `Level2Goal` con
