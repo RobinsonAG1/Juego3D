@@ -3,7 +3,7 @@ extends Node3D
 ##
 ## Comprueba los criterios de aceptación de docs/level_4/diseno.md §9 sobre el
 ## nivel ensamblado, con un Player real donde se puede, y la cadena de niveles
-## (Nivel 1 → Nivel 2 → Nivel 3 → Nivel 4 → «Nivel 5 próximamente»).
+## (Nivel 1 → Nivel 2 → Nivel 3 → Nivel 4 → Nivel 5).
 ##
 ## Ejecutar en headless (con --fixed-fps 60 va más rápido que el tiempo real):
 ##   godot --headless --fixed-fps 60 --path . res://levels/_verify_l4_phase_8.tscn --quit-after 40000
@@ -449,17 +449,24 @@ func _test_parkour_b_respawns(level: Node3D, player: Player) -> void:
 
 func _test_level_4_goal(level: Node3D, player: Player) -> void:
 	var goal := level.get_node("ParkourB/Generated/Meta") as Level2Goal
-	_check("Meta del Nivel 4: apunta al Nivel 5, que aún no existe",
-		goal.next_level == LEVEL_5_PATH and not ResourceLoader.exists(LEVEL_5_PATH))
+	_check("Meta del Nivel 4: apunta al Nivel 5, que ya existe",
+		goal.next_level == LEVEL_5_PATH and ResourceLoader.exists(LEVEL_5_PATH))
+	# Desde la Fase 7 del Nivel 5 la meta carga level_5.tscn.
+	_begin_scene_watch()
 	await _place(player, goal.global_position + Vector3(0, 0.1, 0))
-	await _wait_seconds(1.0)
-	var label := GameManager.get("_message_label") as Label
-	_check("Meta del Nivel 4: muestra «Nivel 5 próximamente»",
-		label != null and label.text == "Nivel 5 próximamente" and label.modulate.a > 0.5,
-		label.text if label != null else "")
-	_check("Meta del Nivel 4: sigue en el Nivel 4 con el jugador sobre la META",
-		GameManager.current_level_path == LEVEL_4_PATH and player.is_on_floor()
-		and absf(player.global_position.y - 13.5) < 0.05, str(player.global_position))
+	var loaded: Node = await _await_scene(LEVEL_5_PATH)
+	_check("Meta del Nivel 4: carga el Nivel 5", loaded != null)
+	if loaded != null:
+		var player_5 := loaded.get_node("Player") as Player
+		_check("Meta del Nivel 4: el Nivel 5 arranca con el Player en la S, en el suelo",
+			player_5.global_position.distance_to(Vector3.ZERO) < 0.1 and player_5.is_on_floor(),
+			str(player_5.global_position))
+		_check("Meta del Nivel 4: el GameManager registra el Nivel 5 con su checkpoint inicial",
+			GameManager.current_level_path == LEVEL_5_PATH and GameManager.has_checkpoint
+			and GameManager.checkpoint_transform.origin.distance_to(Vector3(0, 0.1, 0)) < 0.05)
+	_check("Meta del Nivel 4: el jugador queda sobre la META a 13,5 m",
+		player.is_on_floor() and absf(player.global_position.y - 13.5) < 0.05, str(player.global_position))
+	await _discard_loaded_scene(loaded)
 
 
 func _test_level_chain() -> void:
@@ -898,7 +905,7 @@ func _check_float(label: String, actual: float, expected: float, tolerance: floa
 
 
 # ---------------------------------------------------------------------------
-# Cambio de escena de la meta del Nivel 3
+# Cambio de escena de las metas de los Niveles 3 y 4
 # ---------------------------------------------------------------------------
 
 ## Un nodo vacío hace de escena actual: change_scene_to_file libera ese nodo

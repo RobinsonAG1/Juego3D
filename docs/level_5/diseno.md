@@ -228,6 +228,12 @@ Péndulos de la Puerta: periodo 2,4 s, desfase 0,25 (0,6 s) entre ellos.
 | CP6 | (222,5, 9,5, 54) | Péndulos de la Puerta del Eclipse |
 | Meta | (240, 9,5, 54) | — |
 
+*Fase 7:* con la Entry del Laberinto 2 en el centro de su casilla (Fase 5),
+el Laberinto 2 queda en X = 113,5 y el Parkour B en X = 154, 1,5 m antes que
+en esta tabla. Así, CP3 queda en 110,5, CP4 en 156, CP5 en 194,5, CP6 en 221
+y la meta en 238,5. Las alturas no cambian
+([fase_7_ensamblado.md](fase_7_ensamblado.md)).
+
 Perfil de altura: 0 → 0,5 → 3,5 (Bastión) → 3,5 (Laberinto 2) → 4 → 6,5
 (Isla) → **9,5** (Cumbre).
 

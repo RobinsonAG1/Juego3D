@@ -42,6 +42,10 @@ Nivel 1 ──meta──▶ Nivel 2 ──meta──▶ Nivel 3 ──meta──
 - La meta del Nivel 3 carga `level_4.tscn`; la del Nivel 4 apunta a
   `level_5.tscn`, que aún no existe, así que muestra «Nivel 5 próximamente» y
   el nivel sigue cargado.
+  *Actualizado en la Fase 7 del Nivel 5:* `level_5.tscn` ya existe y la meta
+  del Nivel 4 lo carga. Las verificaciones de las Fases 6, 7 y 8 del Nivel 4
+  comprueban ahora el cambio de nivel (Player del Nivel 5 en la S, en el
+  suelo, con su checkpoint inicial). El mensaje solo se ve si falta la escena.
 - Leyenda: T = trampolín (borde lima), E = elevador (violeta con flecha y
   zumbido), M = lanzadera (violeta), resto fijas (naranja), META dorada.
 
@@ -137,7 +141,8 @@ godot --path .
   anuncian bien los elevadores.
 - No quedan escenas de depuración ni nodos temporales en el nivel final.
 - Siguiente paso: el **Nivel 5**, cuya escena no existe todavía; su diseño
-  está en `docs/level_5/`.
+  está en `docs/level_5/`. *(Ensamblado en su Fase 7: ver
+  `docs/level_5/fase_7_ensamblado.md`.)*
 
 ## 9. Historial de commits del Nivel 4
 

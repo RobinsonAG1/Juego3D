@@ -4,7 +4,8 @@ extends Node3D
 ## Comprueba el ensamblado (posiciones, uniones, entorno único, Player sin
 ## farol, KillZone global, checkpoints) y juega el nivel completo con un Player
 ## real dirigido por acciones de entrada: Laberinto 1 andando, Parkour A (T1 y
-## E1), Laberinto 2 saltando los muros bajos, Parkour B (T2, M7, E2, T3) y meta.
+## E1), Laberinto 2 saltando los muros bajos, Parkour B (T2, M7, E2, T3) y meta,
+## que carga el Nivel 5.
 ##
 ## Ejecutar en headless (con --fixed-fps 60 va más rápido que el tiempo real):
 ##   godot --headless --fixed-fps 60 --path . res://levels/_verify_l4_phase_7.tscn --quit-after 40000
@@ -98,7 +99,7 @@ func _test_assembly(level: Node3D) -> void:
 	var goal := level.get_node("ParkourB/Generated/Meta") as Level2Goal
 	_check("Meta: lleva al Nivel 5 con «Nivel 5 próximamente»",
 		goal.next_level == LEVEL_5_PATH and goal.message == "Nivel 5 próximamente")
-	_check("El Nivel 5 aún no existe", not ResourceLoader.exists(LEVEL_5_PATH))
+	_check("El Nivel 5 ya existe (la meta lo carga)", ResourceLoader.exists(LEVEL_5_PATH))
 	_check_float("Altura total ganada: la meta está 13,5 m sobre el spawn", goal.global_position.y, 13.5)
 
 	_check_int("Trampolines en el nivel (T1, T2, T3)", level.find_children("*", "JumpPad", true, false).size(), 3)
@@ -247,22 +248,22 @@ func _test_playthrough(level: Node3D) -> void:
 	launch = await _run_with_pad(player, pb.get_node("T3") as JumpPad, [], pb.get_node("J4") as Node3D)
 	_check("Parkour B: T3 lo deja sobre J4", bool(launch.ok), str(launch))
 	var meta := pb.get_node("META") as Node3D
+	_begin_scene_watch()
 	ok = await _run_jumps(player, [b.x + 50.0 - TAKEOFF_MARGIN],
 		func() -> bool: return _on_piece(player, meta) and player.global_position.x >= b.x + 53.4, 4.0)
 	_check("Parkour B: B8 a la META", ok, str(player.global_position))
 	var seconds: float = float(Engine.get_physics_frames() - start_frame) / Engine.physics_ticks_per_second
 
-	await _wait_seconds(1.0)
-	var label := GameManager.get("_message_label") as Label
-	_check("Meta: muestra «Nivel 5 próximamente»",
-		label != null and label.text == "Nivel 5 próximamente" and label.modulate.a > 0.5,
-		label.text if label != null else "")
-	_check("Meta: sigue en el Nivel 4", GameManager.current_level_path == LEVEL_PATH)
+	var loaded: Node = await _await_scene(LEVEL_5_PATH)
+	_check("Meta: carga el Nivel 5", loaded != null)
+	_check("Meta: el GameManager registra el Nivel 5", GameManager.current_level_path == LEVEL_5_PATH,
+		GameManager.current_level_path)
 	_check("Meta: el jugador está a 13,5 m sobre el spawn",
 		absf(player.global_position.y - 13.5) < 0.05, str(player.global_position))
 	_check_int("Partida completa sin respawns", _respawns, 0)
 	print("  Tiempo del bot (laberinto 1 andando, laberinto 2 con atajos): %.1f s" % seconds)
 	_check("Partida completa en menos de 6 min de juego (%.1f s)" % seconds, seconds < 360.0)
+	await _discard_loaded_scene(loaded)
 
 
 func _print_time(label: String, start_frame: int) -> void:
@@ -619,3 +620,46 @@ func _check_float(label: String, actual: float, expected: float, tolerance: floa
 
 func _check_vector(label: String, actual: Vector3, expected: Vector3, tolerance: float = 0.01) -> void:
 	_check("%s (%s, esperado %s)" % [label, actual, expected], actual.distance_to(expected) <= tolerance, str(actual))
+
+
+# ---------------------------------------------------------------------------
+# Cambio de escena de la meta
+# ---------------------------------------------------------------------------
+
+## Desde la Fase 7 del Nivel 5 la meta carga level_5.tscn. Para que la prueba
+## sobreviva, un nodo vacío hace de escena actual: change_scene_to_file libera
+## ese nodo en lugar de la prueba.
+func _begin_scene_watch() -> void:
+	var placeholder := Node.new()
+	placeholder.name = "PlaceholderScene"
+	get_tree().root.add_child(placeholder)
+	get_tree().current_scene = placeholder
+
+
+## Espera a que la escena actual pase a ser "expected_path" y la devuelve
+## (o null si no llega en 4 s de juego; cuenta pasos de física, que en
+## headless a velocidad real no van más rápido que el reloj). El nodo vacío
+## puede estar ya liberado.
+func _await_scene(expected_path: String) -> Node:
+	var loaded: Node = null
+	for i: int in 4 * Engine.physics_ticks_per_second:
+		await get_tree().physics_frame
+		var current: Node = get_tree().current_scene
+		if current != null and current.scene_file_path == expected_path:
+			loaded = current
+			break
+	for i: int in 40:
+		await get_tree().physics_frame
+	return loaded
+
+
+## Libera la escena cargada por la meta y devuelve el control a la prueba.
+func _discard_loaded_scene(loaded: Node) -> void:
+	if loaded != null and is_instance_valid(loaded):
+		loaded.queue_free()
+	var placeholder: Node = get_tree().root.get_node_or_null("PlaceholderScene")
+	if placeholder != null:
+		placeholder.queue_free()
+	get_tree().current_scene = self
+	await get_tree().process_frame
+	await get_tree().process_frame

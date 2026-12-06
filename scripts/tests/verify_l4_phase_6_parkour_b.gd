@@ -271,7 +271,7 @@ func _test_section() -> void:
 		_check("Generado: meta lleva al Nivel 5", goal.next_level == NEXT_LEVEL)
 		_check("Generado: mensaje «Nivel 5 próximamente»", goal.message == "Nivel 5 próximamente")
 		_check("Generado: meta con sonido", goal.finish_sound != null)
-	_check("El Nivel 5 aún no existe (la meta mostrará el mensaje)", not ResourceLoader.exists(NEXT_LEVEL))
+	_check("El Nivel 5 ya existe (la meta lo carga)", ResourceLoader.exists(NEXT_LEVEL))
 
 	# Física: superficies y vacío real bajo los huecos.
 	var space := get_world_3d().direct_space_state
@@ -377,19 +377,22 @@ func _test_playthrough() -> void:
 	var j4 := generated.get_node("J4") as Node3D
 	launch = await _run_with_pad(player, t3, [], j4, false)
 	_check("Bot B7: J3 → T3 → J4", bool(launch.ok), str(launch))
+	# La meta carga el Nivel 5.
 	var meta := generated.get_node("META") as Node3D
+	_begin_scene_watch()
 	ok = await _run_jumps(player, [50.0 - TAKEOFF_MARGIN],
 		func() -> bool: return _on_piece(player, meta) and player.global_position.x >= 53.4, 4.0)
 	_check("Bot B8: J4 → META (+0,5 m)", ok, str(player.global_position))
-	await _wait_seconds(1.0)
 	print("  recorrido corriendo: %.1f s" % (float(Engine.get_physics_frames() - started) / Engine.physics_ticks_per_second))
-	var label := GameManager.get("_message_label") as Label
-	_check("Meta: muestra «Nivel 5 próximamente»",
-		label != null and label.text == "Nivel 5 próximamente" and label.modulate.a > 0.5,
-		label.text if label != null else "")
-	_check("Meta: no cambia de escena (el Nivel 5 no existe)",
-		get_tree().current_scene == self and is_instance_valid(scene))
+	var loaded: Node = await _await_scene(NEXT_LEVEL)
+	_check("Meta: carga el Nivel 5", loaded != null)
+	_check("Meta: el GameManager registra el Nivel 5",
+		GameManager.current_level_path == NEXT_LEVEL, GameManager.current_level_path)
 	_check("Meta: el jugador sigue sobre META", _on_piece(player, meta), str(player.global_position))
+	await _discard_loaded_scene(loaded)
+	# Vuelve a esta prueba: el Nivel 5 registró su propio nivel y checkpoint.
+	GameManager.register_level(TEST_PATH)
+	GameManager.set_checkpoint(cp3.global_transform)
 	_check_int("Recorrido: sin respawns", respawns[0], 0)
 	GameManager.respawn_started.disconnect(on_respawn)
 
@@ -761,3 +764,46 @@ func _check_float(label: String, actual: float, expected: float, tolerance: floa
 
 func _check_vector(label: String, actual: Vector3, expected: Vector3, tolerance: float = 0.01) -> void:
 	_check("%s (%s)" % [label, actual], actual.distance_to(expected) <= tolerance)
+
+
+# ---------------------------------------------------------------------------
+# Cambio de escena de la meta
+# ---------------------------------------------------------------------------
+
+## Desde la Fase 7 del Nivel 5 la meta carga level_5.tscn. Para que la prueba
+## sobreviva, un nodo vacío hace de escena actual: change_scene_to_file libera
+## ese nodo en lugar de la prueba.
+func _begin_scene_watch() -> void:
+	var placeholder := Node.new()
+	placeholder.name = "PlaceholderScene"
+	get_tree().root.add_child(placeholder)
+	get_tree().current_scene = placeholder
+
+
+## Espera a que la escena actual pase a ser "expected_path" y la devuelve
+## (o null si no llega en 4 s de juego; cuenta pasos de física, que en
+## headless a velocidad real no van más rápido que el reloj). El nodo vacío
+## puede estar ya liberado.
+func _await_scene(expected_path: String) -> Node:
+	var loaded: Node = null
+	for i: int in 4 * Engine.physics_ticks_per_second:
+		await get_tree().physics_frame
+		var current: Node = get_tree().current_scene
+		if current != null and current.scene_file_path == expected_path:
+			loaded = current
+			break
+	for i: int in 40:
+		await get_tree().physics_frame
+	return loaded
+
+
+## Libera la escena cargada por la meta y devuelve el control a la prueba.
+func _discard_loaded_scene(loaded: Node) -> void:
+	if loaded != null and is_instance_valid(loaded):
+		loaded.queue_free()
+	var placeholder: Node = get_tree().root.get_node_or_null("PlaceholderScene")
+	if placeholder != null:
+		placeholder.queue_free()
+	get_tree().current_scene = self
+	await get_tree().process_frame
+	await get_tree().process_frame
