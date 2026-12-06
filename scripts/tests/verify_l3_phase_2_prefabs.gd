@@ -390,8 +390,10 @@ func _test_lever_and_gate() -> void:
 # Utilidades
 # ---------------------------------------------------------------------------
 
+## Tiempo de juego (pasos de física), no de reloj: así la prueba da lo mismo
+## a velocidad real que con --fixed-fps, donde el juego va más rápido.
 func _now() -> float:
-	return Time.get_ticks_msec() / 1000.0
+	return float(Engine.get_physics_frames()) / Engine.physics_ticks_per_second
 
 
 func _wait_seconds(seconds: float) -> void:

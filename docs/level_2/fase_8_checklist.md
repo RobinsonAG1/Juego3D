@@ -26,13 +26,14 @@ Nivel 1 ──meta──▶ Nivel 2
                     ├─ Laberinto 1 ──▶ Parkour A ──▶ CP1
                     ├─ Laberinto 2 ──▶ CP2
                     ├─ Parkour B ──▶ CP3 ──▶ META
-                    └─ «Nivel 3 próximamente»
+                    └─ Nivel 3 (desde 2026-12-06; antes «Nivel 3 próximamente»)
 ```
 
 - `project.godot` sigue arrancando en `res://levels/level_1.tscn`.
 - La meta del Nivel 1 apunta a `res://levels/level_2.tscn`, que ya existe.
-- La meta del Nivel 2 apunta a `res://levels/level_3.tscn`; como todavía no
-  existe, muestra el mensaje sin cambiar de escena.
+- La meta del Nivel 2 apunta a `res://levels/level_3.tscn`. Desde la Fase 7
+  del Nivel 3 (2026-12-06) la escena existe y la meta la carga; el mensaje
+  «Nivel 3 próximamente» queda solo como respaldo.
 - El Nivel 2 mantiene una única KillZone global a `Y = −30`, además de la
   seguridad de Parkour A (`Y = −15`) y la KillZone local de Parkour B
   (`Y = −6`).
@@ -79,8 +80,11 @@ Se comprobó:
 - **Respawn:** entrar en la KillZone local de Parkour B reaparece en CP2 y en
   CP3, en la posición exacta del checkpoint y en menos de 5 s (dos fundidos de
   0,3 s).
-- **Meta:** apunta a `level_3.tscn`, el Nivel 3 todavía no existe y al entrar
-  en el portal se muestra «Nivel 3 próximamente» sin cambiar de escena.
+- **Meta:** apunta a `level_3.tscn`. *Actualizado el 2026-12-06:* el Nivel 3
+  ya existe; al entrar en el portal se carga `level_3.tscn`, el GameManager lo
+  registra y su Player aparece en la S. La prueba pone un nodo vacío como
+  escena actual para que el cambio de escena no la destruya (igual en la
+  Fase 2).
 
 ## 6. Regresiones completas
 

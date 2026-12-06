@@ -220,15 +220,18 @@ func _test_goal() -> void:
 	var body := Node3D.new()
 	body.add_to_group("player")
 	add_child(body)
-	goal._on_body_entered(body)
-	await get_tree().create_timer(0.6).timeout
 
-	var label: Label = GameManager.get_node_or_null("GameUI/Message") as Label
+	# El Nivel 3 ya existe: la meta lo carga (antes mostraba el mensaje).
+	_check("Meta: el Nivel 3 existe", ResourceLoader.exists(goal.next_level), Vector3.ZERO)
+	var loaded: Node = await _expect_scene_change(
+		func() -> void: goal._on_body_entered(body), goal.next_level)
+	_check("Meta: carga el Nivel 3", loaded != null, Vector3.ZERO)
 	_check(
-		"Meta: mensaje en pantalla",
-		label != null and label.text == "Nivel 3 próximamente",
+		"Meta: el GameManager registra el Nivel 3",
+		GameManager.current_level_path == goal.next_level,
 		Vector3.ZERO
 	)
+	await _discard_loaded_scene(loaded)
 
 	body.queue_free()
 	goal.queue_free()
@@ -258,3 +261,36 @@ func _check_float(label: String, actual: float, expected: float, tolerance: floa
 
 func _check_vector(label: String, actual: Vector3, expected: Vector3) -> void:
 	_check("%s (%s)" % [label, actual], actual.distance_to(expected) <= 0.01, actual)
+
+
+## Con el Nivel 3 creado, la meta cambia de escena. Para que la prueba
+## sobreviva, se pone un nodo vacío como escena actual: change_scene_to_file
+## libera ese nodo en lugar de la prueba. Devuelve la escena cargada (o null).
+func _expect_scene_change(trigger: Callable, expected_path: String) -> Node:
+	var placeholder := Node.new()
+	placeholder.name = "PlaceholderScene"
+	get_tree().root.add_child(placeholder)
+	get_tree().current_scene = placeholder
+	trigger.call()
+	var loaded: Node = null
+	for i: int in 240:
+		await get_tree().process_frame
+		var current: Node = get_tree().current_scene
+		if current != null and current != placeholder and current.scene_file_path == expected_path:
+			loaded = current
+			break
+	for i: int in 5:
+		await get_tree().physics_frame
+	return loaded
+
+
+## Libera la escena cargada por la meta y devuelve el control a la prueba.
+func _discard_loaded_scene(loaded: Node) -> void:
+	if loaded != null and is_instance_valid(loaded):
+		loaded.queue_free()
+	var placeholder: Node = get_tree().root.get_node_or_null("PlaceholderScene")
+	if placeholder != null:
+		placeholder.queue_free()
+	get_tree().current_scene = self
+	await get_tree().process_frame
+	await get_tree().process_frame

@@ -380,27 +380,22 @@ func _test_goal(level: Node3D, player: Player) -> void:
 
 	_check("Meta: siguiente nivel", goal.next_level == LEVEL_3_PATH)
 	_check("Meta: mensaje", goal.message == "Nivel 3 próximamente")
-	_check("Meta: el Nivel 3 todavía no existe", not ResourceLoader.exists(LEVEL_3_PATH))
+	# Desde la Fase 7 del Nivel 3 la escena existe: la meta la carga.
+	_check("Meta: el Nivel 3 existe", ResourceLoader.exists(LEVEL_3_PATH))
 
-	var label := GameManager.get_node_or_null("GameUI/Message") as Label
-	_check("Meta: etiqueta de mensaje", label != null)
-
-	# Entrar en el portal dispara el sonido, espera 0,4 s y muestra el mensaje.
-	player.global_position = goal.global_position + Vector3(0, 0.1, 0)
-	player.velocity = Vector3.ZERO
-
-	var frames: int = 0
-	while frames < 120 and (label == null or label.text != goal.message):
-		await get_tree().process_frame
-		frames += 1
-
-	if label != null:
-		_check("Meta: muestra «Nivel 3 próximamente»", label.text == goal.message,
-			label.text)
-		_check("Meta: el mensaje es visible", label.modulate.a > 0.1,
-			"alpha=%.2f" % label.modulate.a)
-	_check("Meta: no cambia de escena", GameManager.current_level_path == LEVEL_2_PATH)
-	_check("Meta: el nivel sigue cargado", is_instance_valid(level) and level.is_inside_tree())
+	# Entrar en el portal dispara el sonido, espera 0,4 s y cambia de escena.
+	var loaded: Node = await _expect_scene_change(func() -> void:
+		player.global_position = goal.global_position + Vector3(0, 0.1, 0)
+		player.velocity = Vector3.ZERO, LEVEL_3_PATH)
+	_check("Meta: carga el Nivel 3", loaded != null)
+	_check("Meta: el GameManager registra el Nivel 3",
+		GameManager.current_level_path == LEVEL_3_PATH, GameManager.current_level_path)
+	if loaded != null:
+		var level_3_player := loaded.get_node_or_null("Player") as Player
+		_check("Meta: el Nivel 3 arranca con su Player en la S",
+			level_3_player != null and level_3_player.global_position.distance_to(Vector3(0, 0, 0)) < 0.2,
+			str(level_3_player.global_position) if level_3_player != null else "")
+	await _discard_loaded_scene(loaded)
 
 
 # ----------------------------------------------------------------------------
@@ -475,3 +470,36 @@ func _check_vector(label: String, actual: Vector3, expected: Vector3,
 		tolerance: float = 0.01) -> void:
 	_check("%s (%s, esperado %s)" % [label, actual, expected],
 		actual.distance_to(expected) <= tolerance, str(actual))
+
+
+## Con el Nivel 3 creado, la meta cambia de escena. Para que la prueba
+## sobreviva, se pone un nodo vacío como escena actual: change_scene_to_file
+## libera ese nodo en lugar de la prueba. Devuelve la escena cargada (o null).
+func _expect_scene_change(trigger: Callable, expected_path: String) -> Node:
+	var placeholder := Node.new()
+	placeholder.name = "PlaceholderScene"
+	get_tree().root.add_child(placeholder)
+	get_tree().current_scene = placeholder
+	trigger.call()
+	var loaded: Node = null
+	for i: int in 240:
+		await get_tree().process_frame
+		var current: Node = get_tree().current_scene
+		if current != null and current != placeholder and current.scene_file_path == expected_path:
+			loaded = current
+			break
+	for i: int in 5:
+		await get_tree().physics_frame
+	return loaded
+
+
+## Libera la escena cargada por la meta y devuelve el control a la prueba.
+func _discard_loaded_scene(loaded: Node) -> void:
+	if loaded != null and is_instance_valid(loaded):
+		loaded.queue_free()
+	var placeholder: Node = get_tree().root.get_node_or_null("PlaceholderScene")
+	if placeholder != null:
+		placeholder.queue_free()
+	get_tree().current_scene = self
+	await get_tree().process_frame
+	await get_tree().process_frame
