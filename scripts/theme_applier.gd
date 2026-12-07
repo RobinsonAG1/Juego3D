@@ -83,6 +83,7 @@ func _apply_environment(world: WorldEnvironment) -> void:
 	env.fog_enabled = level_theme.fog_density > 0.0
 	env.fog_light_color = level_theme.fog_color
 	env.fog_density = level_theme.fog_density
+	env.fog_sky_affect = level_theme.fog_sky_affect
 	env.glow_enabled = level_theme.glow_enabled
 	env.glow_intensity = level_theme.glow_intensity
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC

@@ -48,6 +48,8 @@ class MazeInfo:
 	var path: Dictionary = {}
 	var start := Vector2i(-1, -1)
 	var goal := Vector2i(-1, -1)
+	## El mismo camino, en orden de S a E.
+	var route: Array[Vector2i] = []
 
 	func in_bounds(cell: Vector2i) -> bool:
 		return cell.x >= 0 and cell.y >= 0 and cell.x < width and cell.y < height
@@ -226,6 +228,7 @@ func _solve(info: MazeInfo) -> void:
 	var step: Vector2i = goal
 	while true:
 		info.path[step] = true
+		info.route.push_front(step)
 		if step == start:
 			break
 		step = previous[step]
@@ -313,6 +316,34 @@ func wall_mount(info: MazeInfo, cell: Vector2i, direction: Vector2i, y: float, a
 	var yaw: float = atan2(float(direction.x), float(direction.y))
 	var mount := Transform3D(info.xform.basis * Basis(Vector3.UP, yaw), info.face(cell, direction, y))
 	return mount * Transform3D(Basis.IDENTITY, Vector3(along, 0.0, 0.0))
+
+
+## Punto fuera del laberinto: "fraction" a lo largo del eje X, "side" -1
+## (norte) o 1 (sur), "outside" metros más allá del muro exterior.
+func outside_point(info: MazeInfo, fraction: float, side: int, outside: float, y: float) -> Vector3:
+	var size: Vector3 = info.size()
+	return info.xform * Vector3(size.x * fraction, y, -outside if side < 0 else size.z + outside)
+
+
+## Muro que el jugador tiene de frente justo antes de la salida: la casilla
+## que continúa su último tramo recto. Devuelve [casilla, dirección de la cara]
+## o un Array vacío si no hay muro ahí.
+func facing_wall_before_exit(info: MazeInfo) -> Array:
+	var count: int = info.route.size()
+	for back: int in range(1, mini(count - 1, 4)):
+		var cell: Vector2i = info.route[count - 1 - back]
+		var travel: Vector2i = cell - info.route[count - 2 - back]
+		if info.is_wall(cell + travel):
+			return [cell + travel, -travel]
+	return []
+
+
+## Islote de roca cuya cima queda en "top": apoyo para decoración que flota.
+func add_islet(top: Vector3, radius: float) -> Node3D:
+	var index: int = _root.get_child_count()
+	return add_prop_at("rock", "Islet%d" % index, top - Vector3(0.0, radius * 1.25, 0.0), _rng.randf_range(0.0, 360.0), {
+		"pieces": 1, "radii": Vector3(radius, radius * 0.78, radius), "jitter": 0.14, "seed_value": index,
+	})
 
 
 # --- Piezas ------------------------------------------------------------------

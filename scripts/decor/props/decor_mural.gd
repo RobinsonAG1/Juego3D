@@ -11,6 +11,8 @@ enum Pictogram {
 	WALK_TO_DOOR,  ## Figura caminando hacia una puerta.
 	JUMP_GAP,      ## Figura saltando un hueco.
 	PILLAR_LIGHT,  ## Pilar que se enciende (checkpoint).
+	MOVING_SHUTTLE,  ## Losa sobre raíles que va y viene de frente (lanzadera).
+	MOVING_LATERAL,  ## Losa sobre raíles que va y viene de lado.
 }
 
 const DEPTH: float = 0.04
@@ -59,6 +61,21 @@ func _build(builder: DecorMeshBuilder, _rng: RandomNumberGenerator) -> void:
 				var angle: float = deg_to_rad(-20.0 + 55.0 * float(i))
 				var direction := Vector2(cos(angle), sin(angle))
 				_limb(Vector2(0.3, 0.13) + direction * 0.09, rad_to_deg(angle), 0.07, 0.02)
+		Pictogram.MOVING_SHUTTLE:
+			# Dos raíles horizontales, la losa encima y flechas de ida y vuelta.
+			_bar(Vector2(0.0, -0.2), Vector2(1.2, 0.025))
+			_bar(Vector2(0.0, -0.27), Vector2(1.2, 0.025))
+			_bar(Vector2(0.0, -0.1), Vector2(0.36, 0.12))
+			_figure(Vector2(0.0, -0.02), 12.0, -12.0, 40.0, -40.0)
+			_double_arrow(Vector2(-0.42, -0.08), 0.0)
+			_double_arrow(Vector2(0.42, -0.08), 0.0)
+		Pictogram.MOVING_LATERAL:
+			# Vista desde arriba: raíles verticales, la losa y flechas arriba y abajo.
+			_bar(Vector2(-0.07, 0.0), Vector2(0.025, 0.6))
+			_bar(Vector2(0.07, 0.0), Vector2(0.025, 0.6))
+			_bar(Vector2(0.0, 0.0), Vector2(0.3, 0.2))
+			_double_arrow(Vector2(-0.4, 0.0), 90.0)
+			_double_arrow(Vector2(0.4, 0.0), 90.0)
 	_builder = null
 
 
@@ -77,6 +94,18 @@ func _arrow(center: Vector2) -> void:
 	_bar(center, Vector2(0.16, 0.025))
 	_limb(center + Vector2(0.08, 0.0), 145.0, 0.07, 0.025)
 	_limb(center + Vector2(0.08, 0.0), -145.0, 0.07, 0.025)
+
+
+## Flecha de doble punta centrada en "center" (0° = horizontal).
+func _double_arrow(center: Vector2, angle_degrees: float) -> void:
+	var angle: float = deg_to_rad(angle_degrees)
+	var along := Vector2(cos(angle), sin(angle))
+	_limb(center - along * 0.11, angle_degrees, 0.22, 0.025)
+	for tip: float in [-1.0, 1.0]:
+		var point: Vector2 = center + along * 0.11 * tip
+		var back: float = angle_degrees + (180.0 if tip > 0.0 else 0.0)
+		_limb(point, back + 35.0, 0.07, 0.025)
+		_limb(point, back - 35.0, 0.07, 0.025)
 
 
 func _bar(center: Vector2, size: Vector2) -> void:

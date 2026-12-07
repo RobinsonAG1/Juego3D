@@ -34,6 +34,8 @@ const PALETTE_KEYS: Array[String] = [
 @export var fog_color: Color = Color("#CFE0E6")
 ## 0 desactiva la niebla.
 @export var fog_density: float = 0.004
+## Cuánto tapa la niebla el cielo (1 = del todo, 0 = nada).
+@export_range(0.0, 1.0, 0.05) var fog_sky_affect: float = 1.0
 @export var glow_enabled: bool = false
 @export var glow_intensity: float = 0.6
 @export var tonemap_exposure: float = 1.0
