@@ -1,60 +1,60 @@
 [gd_resource type="Resource" script_class="LevelTheme" format=3]
 
-[ext_resource type="Script" path="res://scripts/level_theme.gd" id="1_h3fst"]
+[ext_resource type="Script" path="res://scripts/level_theme.gd" id="1_theme"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_5o7la"]
-albedo_color = Color(0.72156864, 0.60784316, 0.44705883, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.09, 0.08, 0.12, 1)
+metallic = 0.35
+roughness = 0.2
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_iifj1"]
-albedo_color = Color(0.36862746, 0.47843137, 0.27058825, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.2, 0.18, 0.24, 1)
+roughness = 1.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_oia2u"]
-albedo_color = Color(0.16862746, 0.16470589, 0.2, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_correct"]
+albedo_color = Color(0.28, 0.26, 0.33, 1)
+roughness = 1.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_pjm3u"]
-albedo_color = Color(0.93333334, 0.9137255, 0.8666667, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_u8wtp"]
-albedo_color = Color(0.65882355, 0.63529414, 0.5803922, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4vbut"]
-albedo_color = Color(0.7882353, 0.7607843, 0.69803923, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_dk67e"]
-albedo_color = Color(0.89411765, 0.8745098, 0.827451, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_deadend"]
+albedo_color = Color(0.13, 0.12, 0.16, 1)
+roughness = 1.0
 
 [resource]
-script = ExtResource("1_h3fst")
-display_name = "El Santuario del Eclipse (amanecer)"
+script = ExtResource("1_theme")
+display_name = "La Ciudadela del Eclipse"
 palette = {
-"basalt": Color(0.16862746, 0.16470589, 0.2, 1),
-"cloth": Color(0.70980394, 0.64705884, 0.5411765, 1),
-"cloud": Color(0.9647059, 0.92156863, 0.8666667, 1),
-"crystal": Color(0.92941177, 0.9019608, 0.8392157, 1),
-"flame": Color(1, 0.85, 0.5, 1),
-"metal": Color(0.5411765, 0.4862745, 0.4, 1),
-"moss": Color(0.36862746, 0.47843137, 0.27058825, 1),
-"sandstone": Color(0.72156864, 0.60784316, 0.44705883, 1),
-"stone": Color(0.89411765, 0.8745098, 0.827451, 1),
-"stone_dark": Color(0.65882355, 0.63529414, 0.5803922, 1),
-"trim": Color(0.9529412, 0.9411765, 0.9098039, 1)
+"cloth": Color(0.27, 0.22, 0.34, 1),
+"cloud": Color(0.19, 0.16, 0.23, 1),
+"corona": Color(0.95, 0.9, 0.8, 1),
+"crystal": Color(0.86, 0.82, 0.95, 1),
+"flame": Color(0.95, 0.9, 0.8, 1),
+"leaf": Color(0.22, 0.2, 0.28, 1),
+"metal": Color(0.24, 0.22, 0.3, 1),
+"moss": Color(0.2, 0.18, 0.26, 1),
+"petal": Color(0.8, 0.76, 0.9, 1),
+"stone": Color(0.14, 0.12, 0.19, 1),
+"stone_dark": Color(0.17, 0.15, 0.22, 1),
+"trim": Color(0.62, 0.58, 0.72, 1),
+"wood": Color(0.2, 0.17, 0.2, 1)
 }
-sky_top = Color(0.56078434, 0.7176471, 0.8784314, 1)
-sky_horizon = Color(0.9764706, 0.8352941, 0.64705884, 1)
-sun_color = Color(1, 0.8509804, 0.627451, 1)
-sun_energy = 1.3
-sun_rotation = Vector3(-12, 90, 0)
-ambient_color = Color(0.9098039, 0.8509804, 0.76862746, 1)
-fog_color = Color(0.95686275, 0.8666667, 0.7490196, 1)
-fog_density = 0.005
-glow_enabled = true
-tonemap_exposure = 0.9
-wall_material = SubResource("StandardMaterial3D_dk67e")
-floor_material = SubResource("StandardMaterial3D_4vbut")
-floor_correct_material = SubResource("StandardMaterial3D_pjm3u")
-floor_deadend_material = SubResource("StandardMaterial3D_u8wtp")
+sky_top = Color(0.04, 0.02, 0.09, 1)
+sky_horizon = Color(0.2, 0.1, 0.3, 1)
+sky_ground = Color(0.02, 0.01, 0.04, 1)
+sun_color = Color(0.85, 0.88, 1, 1)
+sun_energy = 0.35
+sun_rotation = Vector3(-50, -35, 0)
+ambient_color = Color(0.55, 0.4, 0.85, 1)
+ambient_energy = 0.25
+fog_color = Color(0.22, 0.12, 0.35, 1)
+fog_density = 0.008
+fog_sky_affect = 0.5
+glow_enabled = false
+wall_material = SubResource("Mat_wall")
+floor_material = SubResource("Mat_floor")
+floor_correct_material = SubResource("Mat_correct")
+floor_deadend_material = SubResource("Mat_deadend")
 accent_materials = {
-"basalt": SubResource("StandardMaterial3D_oia2u"),
-"moss": SubResource("StandardMaterial3D_iifj1"),
-"sandstone": SubResource("StandardMaterial3D_5o7la")
+"obsidian": SubResource("Mat_wall")
 }
+tonemap_exposure = 1.0
+tonemap_white = 1.0

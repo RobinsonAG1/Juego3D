@@ -46,6 +46,16 @@ El crujido de las plataformas frágiles ya existe (`crumble.wav`).
 
 El zumbido de los elevadores ya existe (`elevator_loop.wav`).
 
-## Nivel 5
+## Nivel 5 — La Ciudadela del Eclipse
 
-Se añadirán en sus fases.
+| Nodo | Bus | Archivo sugerido | Duración | Descripción | Estilo |
+|---|---|---|---|---|---|
+| `Audio/Ambient` | Ambient | `l5_ambient_citadel.ogg` | Loop de 40–60 s | Viento frío entre muros altos, algún eco metálico lejano | Espacio enorme y vacío, grave |
+| `Audio/Music` | Music | `l5_music_eclipse.ogg` | Loop de 90–120 s | Cuerdas graves con ecos muy suaves de los cuatro temas anteriores (flauta, marimba, campanas de cristal, arpa). 70 bpm | Solemne, de final de viaje, sin percusión fuerte |
+| `Audio/Bell` | SFX | `l5_bell.ogg` | 2–3 s, sin loop | Una campana grave con cola larga | Suena cada vez que el eclipse avanza un paso |
+| `Audio/Choir` | Music | `l5_choir.ogg` | 6–8 s, sin loop | Coro suave que sube y se resuelve en un acorde mayor | Suena al tocar la meta, con el anillo del eclipse |
+
+`Bell` y `Choir` no suenan al empezar el nivel: los dispara la decoración.
+Deben importarse **sin** Loop. Los sonidos de los peligros y la victoria ya
+existen (`pendulum_whoosh.wav`, `spikes.wav`, `hazard_hit.wav`,
+`victory_chime.wav`).

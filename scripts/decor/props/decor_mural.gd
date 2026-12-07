@@ -17,6 +17,9 @@ enum Pictogram {
 	LEVER_GATE,  ## Figura que acciona una palanca y una reja que se abre.
 	LOW_WALL,  ## Figura que salta por encima de un muro bajo.
 	JUMP_PAD,  ## Trampolín que lanza a la figura hasta una repisa alta.
+	SWEEPER,  ## Brazo que gira a ras de suelo; la figura lo salta.
+	PENDULUM,  ## Peso que oscila; la figura espera a que pase.
+	SPIKES,  ## Pinchos que suben y bajan; la figura espera.
 }
 
 const DEPTH: float = 0.04
@@ -130,6 +133,43 @@ func _build(builder: DecorMeshBuilder, _rng: RandomNumberGenerator) -> void:
 				_limb(foot + Vector2(0.0, 0.2), -125.0, 0.07, 0.025)
 			_bar(Vector2(0.45, -0.1), Vector2(0.4, 0.4))
 			_bar(Vector2(0.45, 0.12), Vector2(0.5, 0.04))
+		Pictogram.SWEEPER:
+			# Suelo, eje con su brazo a ras de suelo, puntos que marcan el
+			# giro y la figura en el aire por encima del brazo.
+			_bar(Vector2(0.0, -0.29), Vector2(1.3, 0.025))
+			_bar(Vector2(0.1, -0.2), Vector2(0.1, 0.16))
+			_bar(Vector2(0.1, -0.2), Vector2(0.9, 0.045))
+			_figure(Vector2(-0.22, 0.04), 60.0, -50.0, 120.0, -120.0)
+			var hub := Vector2(0.1, -0.2)
+			for i: int in 4:
+				var angle: float = deg_to_rad(15.0 + 22.0 * float(i))
+				_disc(hub + Vector2(cos(angle), sin(angle) * 0.6) * 0.5, 0.016)
+			var tip: Vector2 = hub + Vector2(cos(deg_to_rad(81.0)), sin(deg_to_rad(81.0)) * 0.6) * 0.5
+			_limb(tip, 215.0, 0.08, 0.025)
+			_limb(tip, 130.0, 0.08, 0.025)
+		Pictogram.PENDULUM:
+			# Suelo, figura que espera y un peso colgado que oscila: su
+			# recorrido en puntos y una flecha de ida y vuelta debajo.
+			_bar(Vector2(0.0, -0.29), Vector2(1.3, 0.025))
+			_figure(Vector2(-0.5, -0.07), 10.0, -10.0, 25.0, -25.0)
+			var pivot := Vector2(0.25, 0.27)
+			var along := Vector2(cos(deg_to_rad(-65.0)), sin(deg_to_rad(-65.0)))
+			_bar(pivot, Vector2(0.26, 0.04))
+			_limb(pivot, -65.0, 0.34, 0.03)
+			_limb(pivot + along * 0.31, -65.0, 0.14, 0.14)
+			for i: int in 4:
+				var swing: float = deg_to_rad(-88.0 - 12.0 * float(i))
+				_disc(pivot + Vector2(cos(swing), sin(swing)) * 0.38, 0.016)
+			_double_arrow(Vector2(0.25, -0.2), 0.0)
+		Pictogram.SPIKES:
+			# Suelo, figura que espera, tres pinchos y una flecha que sube y baja.
+			_bar(Vector2(0.0, -0.29), Vector2(1.3, 0.025))
+			_figure(Vector2(-0.45, -0.07), 10.0, -10.0, 25.0, -25.0)
+			for i: int in 3:
+				var foot := Vector2(0.02 + 0.17 * float(i), -0.28)
+				_limb(foot, 72.0, 0.27, 0.03)
+				_limb(foot + Vector2(0.166, 0.0), 108.0, 0.27, 0.03)
+			_double_arrow(Vector2(0.62, -0.1), 90.0)
 	_builder = null
 
 

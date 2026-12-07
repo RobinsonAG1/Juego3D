@@ -13,6 +13,10 @@ extends DecorProp
 ## Corona del eclipse: crema pálido, nunca el dorado de la meta.
 @export var corona_color: Color = Color("#F2E6CC")
 @export_range(0.0, 2.0, 0.05) var corona_energy: float = 0.8
+## Si se desactiva, no dibuja el eclipse (cuando el nivel ya tiene el suyo).
+@export var eclipse: bool = true
+## Ventanas pálidas encendidas en cada torre (en la cara +Z).
+@export_range(0, 8) var windows: int = 0
 
 
 func _build(builder: DecorMeshBuilder, rng: RandomNumberGenerator) -> void:
@@ -29,6 +33,13 @@ func _build(builder: DecorMeshBuilder, rng: RandomNumberGenerator) -> void:
 				DecorMeshBuilder.xf(Vector3(x + (float(i) - 1.0) * size * 0.36, tower_height + size * 0.1, 0.0)),
 				Vector3(size * 0.22, size * 0.2, size), wall_color
 			)
+		for i: int in windows:
+			builder.box(
+				DecorMeshBuilder.xf(Vector3(x + rng.randf_range(-0.3, 0.3) * size, tower_height * rng.randf_range(0.4, 0.92), size * 0.5 + 0.05)),
+				Vector3(size * 0.07, size * 0.2, 0.1), DecorMeshBuilder.glow(corona_color, corona_energy * 0.6), DecorMeshBuilder.SURFACE_EMISSIVE
+			)
+	if not eclipse:
+		return
 	# Eclipse: disco oscuro y corona de segmentos pálidos.
 	var center := Vector3(0.0, height * 1.35, 0.0)
 	var disc: float = height * 0.2

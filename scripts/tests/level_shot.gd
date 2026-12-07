@@ -27,7 +27,7 @@ func _ready() -> void:
 	await get_tree().create_timer(wait).timeout
 	var camera := Camera3D.new()
 	camera.fov = fov
-	camera.far = 600.0
+	camera.far = 4000.0
 	add_child(camera)
 	camera.global_position = eye
 	camera.look_at(target, Vector3.UP)
