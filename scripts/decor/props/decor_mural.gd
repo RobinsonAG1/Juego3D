@@ -13,6 +13,8 @@ enum Pictogram {
 	PILLAR_LIGHT,  ## Pilar que se enciende (checkpoint).
 	MOVING_SHUTTLE,  ## Losa sobre raíles que va y viene de frente (lanzadera).
 	MOVING_LATERAL,  ## Losa sobre raíles que va y viene de lado.
+	CRUMBLING,  ## Losa agrietada que se deshace; la figura corre sin pararse.
+	LEVER_GATE,  ## Figura que acciona una palanca y una reja que se abre.
 }
 
 const DEPTH: float = 0.04
@@ -76,6 +78,32 @@ func _build(builder: DecorMeshBuilder, _rng: RandomNumberGenerator) -> void:
 			_bar(Vector2(0.0, 0.0), Vector2(0.3, 0.2))
 			_double_arrow(Vector2(-0.4, 0.0), 90.0)
 			_double_arrow(Vector2(0.4, 0.0), 90.0)
+		Pictogram.CRUMBLING:
+			# Losa partida en tres trozos que se separan, polvo que cae y una
+			# figura que corre por encima con líneas de velocidad.
+			_limb(Vector2(-0.62, -0.13), 0.0, 0.36, 0.09)
+			_limb(Vector2(-0.2, -0.15), -7.0, 0.34, 0.09)
+			_limb(Vector2(0.22, -0.13), 6.0, 0.36, 0.09)
+			for i: int in 5:
+				_disc(Vector2(-0.3 + 0.15 * float(i), -0.25 - 0.03 * float(i % 2)), 0.014)
+			_figure(Vector2(0.05, 0.02), 50.0, -40.0, 60.0, -70.0)
+			for i: int in 3:
+				_bar(Vector2(-0.3, 0.2 - 0.08 * float(i)), Vector2(0.16 - 0.03 * float(i), 0.02))
+		Pictogram.LEVER_GATE:
+			# Figura con la mano en la palanca, flecha y reja que sube.
+			_figure(Vector2(-0.58, -0.02), 12.0, -12.0, 75.0, -15.0)
+			_bar(Vector2(-0.33, -0.27), Vector2(0.16, 0.05))
+			_limb(Vector2(-0.33, -0.25), 115.0, 0.3, 0.035)
+			_disc(Vector2(-0.33, -0.25) + Vector2(cos(deg_to_rad(115.0)), sin(deg_to_rad(115.0))) * 0.3, 0.035)
+			_arrow(Vector2(-0.02, 0.0))
+			_bar(Vector2(0.24, -0.02), Vector2(0.05, 0.56))
+			_bar(Vector2(0.66, -0.02), Vector2(0.05, 0.56))
+			_bar(Vector2(0.45, 0.23), Vector2(0.42, 0.05))
+			for i: int in 3:
+				_bar(Vector2(0.345 + 0.105 * float(i), 0.1), Vector2(0.03, 0.22))
+			_limb(Vector2(0.45, -0.27), 90.0, 0.17, 0.025)
+			_limb(Vector2(0.45, -0.1), -55.0, 0.07, 0.025)
+			_limb(Vector2(0.45, -0.1), -125.0, 0.07, 0.025)
 	_builder = null
 
 

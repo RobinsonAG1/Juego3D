@@ -28,6 +28,15 @@ El crujido se asigna una sola vez en la propiedad **Creak Stream** del nodo
 `Decor`: cada plataforma móvil tiene su reproductor 3D y suena solo mientras
 se mueve.
 
-## Niveles 3 a 5
+## Nivel 3 — Las Minas de Cuarzo
+
+| Nodo | Bus | Archivo sugerido | Duración | Descripción | Estilo |
+|---|---|---|---|---|---|
+| `Audio/Ambient` | Ambient | `l3_ambient_mine.ogg` | Loop de 40–60 s | Gotas de agua con eco, aire que corre por una galería, algún crujido lejano de madera | Cueva grande y vacía |
+| `Audio/Music` | Music | `l3_music_quartz.ogg` | Loop de 60–90 s | Drone grave con notas sueltas de campanas de cristal o celesta. 60 bpm | Tensión tranquila, sin percusión marcada |
+
+El crujido de las plataformas frágiles ya existe (`crumble.wav`).
+
+## Niveles 4 y 5
 
 Se añadirán en sus fases.

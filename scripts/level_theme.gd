@@ -18,6 +18,8 @@ const PALETTE_KEYS: Array[String] = [
 @export var palette: Dictionary = {}
 
 @export_group("Cielo")
+## Si se desactiva, el fondo es un color liso (sky_top): cuevas e interiores.
+@export var sky_enabled: bool = true
 @export var sky_top: Color = Color("#7FB2D8")
 @export var sky_horizon: Color = Color("#DCE9EE")
 
