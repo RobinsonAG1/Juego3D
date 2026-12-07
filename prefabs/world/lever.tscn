@@ -18,6 +18,8 @@ height = 0.9
 [sub_resource type="SphereMesh" id="SphereMesh_knob"]
 radius = 0.12
 height = 0.24
+radial_segments = 16
+rings = 8
 
 [sub_resource type="CylinderMesh" id="CylinderMesh_beam"]
 top_radius = 0.18

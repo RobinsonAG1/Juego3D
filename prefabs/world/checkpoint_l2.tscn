@@ -17,6 +17,8 @@ height = 3.0
 [sub_resource type="SphereMesh" id="SphereMesh_particle"]
 radius = 0.05
 height = 0.1
+radial_segments = 8
+rings = 4
 
 [sub_resource type="ParticleProcessMaterial" id="ParticleProcessMaterial_burst"]
 direction = Vector3(0, 1, 0)

@@ -12,6 +12,8 @@ height = 0.8
 [sub_resource type="SphereMesh" id="SphereMesh_flame"]
 radius = 0.13
 height = 0.34
+radial_segments = 16
+rings = 8
 
 [node name="Torch" type="Node3D"]
 script = ExtResource("1_torch")

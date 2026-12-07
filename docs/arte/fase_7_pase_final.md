@@ -100,9 +100,27 @@ En el Nivel 2 se midieron unos 640 000 triángulos por fotograma sin la
 decoración, frente a los 15 142 de toda su decoración. Las llamas de las
 antorchas del Nivel 2 usan la misma esfera (4 224 cada una).
 
-Bajar esas esferas a 8 × 4 segmentos (unos 60 triángulos) no se notaría a
-simple vista, porque miden 6 cm. **No se ha tocado**: son prefabs del juego
-que ya funcionan.
+**Corregido después, con permiso del usuario.** Solo cambia el número de
+segmentos de cuatro esferas; tamaño, material y comportamiento son los mismos.
+
+| Prefab | Esfera | Segmentos | Triángulos: antes → ahora |
+|---|---|---|---:|
+| `checkpoint_l2.tscn` | Partícula de la ráfaga | 8 × 4 | 4 224 → 80 |
+| `level_goal_final.tscn` | Partícula de la ráfaga | 8 × 4 | 4 224 → 80 |
+| `torch.tscn` | Llama | 16 × 8 | 4 224 → 288 |
+| `lever.tscn` | Pomo | 16 × 8 | 4 224 → 288 |
+
+Triángulos por fotograma medidos al inicio de cada nivel, con decoración:
+
+| Nivel | Antes | Ahora |
+|---|---:|---:|
+| 1 | 27 270 | 27 270 |
+| 2 | 658 414 | 70 606 |
+| 3 | 144 766 | 33 502 |
+| 4 | 150 598 | 51 142 |
+| 5 | 281 686 | 74 902 |
+
+Las llamadas de dibujo no cambian. El Nivel 1 no usa estos prefabs.
 
 ## 7. Luces omni de los niveles
 
