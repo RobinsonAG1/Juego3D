@@ -239,6 +239,8 @@ func _build_void(parkour_b: Node3D) -> void:
 			"scale_range": Vector2(0.8, 1.4),
 			"seed_value": seed_value,
 		})
+		# Fondo liso justo debajo: tapa la zona de caída entre la bruma.
+		add_void_bed("MistBedFloor", xform * Vector3(length * 0.5, -4.8, 0.0), Vector3(length + 94.0, 0.2, 100.0), _color("cloud", Color("#21262F")))
 
 	# Rocas flotantes con cuarzo a los lados, a 14 m o más.
 	for i: int in 6:
@@ -258,6 +260,17 @@ func _build_void(parkour_b: Node3D) -> void:
 		"count": 7, "height": 17.0, "radius": 1.5, "max_tilt": 16.0, "glow_energy": 0.9, "seed_value": 5,
 	})
 	add_prop_at("skylight", "Skylight", base + Vector3(0.0, 27.0, 0.0), 0.0, {"use_theme": false})
+	# Haz de luz de día, muy tenue, de la claraboya al cristal: una sola malla
+	# translúcida y lejana.
+	var builder := DecorMeshBuilder.new()
+	builder.cylinder(DecorMeshBuilder.xf(base + Vector3(0.0, 1.0, 0.0)), 4.5, 2.0, 26.0, 10, Color.WHITE, DecorMeshBuilder.SURFACE_OPAQUE, false, false)
+	var shaft: MeshInstance3D = _add_mesh("SkylightShaft", builder.commit())
+	var material := StandardMaterial3D.new()
+	material.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
+	material.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA
+	material.cull_mode = BaseMaterial3D.CULL_DISABLED
+	material.albedo_color = Color(0.82, 0.9, 1.0, 0.07)
+	shaft.material_override = material
 
 
 # --- Partículas y polvo de las plataformas frágiles --------------------------

@@ -67,7 +67,7 @@ func _test_level() -> void:
 	var emitters: int = decor.get_emitter_count()
 	_check("Presupuesto: %d emisores de partículas (máx. 8)" % emitters, emitters > 0 and emitters <= MAX_EMITTERS, emitters)
 	_check("Decoración sin colisión", _count_collision(decor) == 0, _count_collision(decor))
-	_check("Decoración en %d mallas (pocas llamadas de dibujo)" % instances, instances <= 45, instances)
+	_check("Decoración en %d mallas (pocas llamadas de dibujo)" % instances, instances <= 50, instances)
 
 	# --- Tema: el ambiente de la mina no cambia ---
 	var world: WorldEnvironment = level.get_node("WorldEnvironment") as WorldEnvironment

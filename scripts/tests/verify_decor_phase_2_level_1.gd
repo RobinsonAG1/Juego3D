@@ -187,9 +187,9 @@ func _test_level() -> void:
 	var player: Player = level.get_node("Maze1/Player") as Player
 	for i: int in 30:
 		await get_tree().physics_frame
-	# Cargado en caliente, el Nivel 1 desplaza al jugador 0,4 m en el primer
-	# paso (ya ocurría antes): se compara con el nivel sin decoración.
-	_check("Jugador: en el suelo, junto a la S", player.is_on_floor() and player.global_position.length() < 0.5, player.global_position)
+	# Cargado en caliente, el Nivel 1 desplazaba al jugador 0,4 m en el primer
+	# paso; level_1.gd lo evita desde el pase final (Fase 7).
+	_check("Jugador: en el suelo, en la S, sin deriva", player.is_on_floor() and player.global_position.length() < 0.05, player.global_position)
 	_check("Jugador: misma posición que sin decoración", player.global_position.distance_to(bare_position) < 0.01, "%s frente a %s" % [player.global_position, bare_position])
 	Input.action_press("move_forward")
 	for i: int in 90:

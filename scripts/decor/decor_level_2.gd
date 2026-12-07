@@ -205,6 +205,8 @@ func _build_mist(info_1: MazeInfo, parkour_b: Node3D) -> void:
 		"scale_range": Vector2(0.8, 1.5),
 		"seed_value": seed_value,
 	})
+	# Fondo liso justo debajo: tapa las zonas de caída entre las nubes.
+	add_void_bed("MistBedFloor", center - Vector3(0.0, 0.3, 0.0), Vector3(span.x + 134.0, 0.2, span.z + 114.0), _color("cloud", Color("#E8D9C4")))
 
 
 func _build_particles(info_1: MazeInfo, info_2: MazeInfo, parkour_b: Node3D) -> void:

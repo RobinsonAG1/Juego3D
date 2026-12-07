@@ -349,6 +349,24 @@ func add_islet(top: Vector3, radius: float) -> Node3D:
 	})
 
 
+## Fondo liso bajo un banco de nubes o bruma: cierra los huecos entre nubes
+## para que no se vea lo que hay debajo (las zonas de caída). Una caja plana
+## del color de las nubes, con su mismo brillo propio. "center" es su centro.
+func add_void_bed(node_name: String, center: Vector3, size: Vector3, color: Color) -> MeshInstance3D:
+	var builder := DecorMeshBuilder.new()
+	# El color va en el material: el de vértice se queda en blanco.
+	builder.box(DecorMeshBuilder.xf(center), size, Color.WHITE)
+	var bed: MeshInstance3D = _add_mesh(node_name, builder.commit())
+	var material := StandardMaterial3D.new()
+	material.albedo_color = color
+	material.roughness = 1.0
+	material.emission_enabled = true
+	material.emission = color
+	material.emission_energy_multiplier = 0.18
+	bed.material_override = material
+	return bed
+
+
 ## Planta de un foso de parkour: {"area": Rect2 del suelo con margen,
 ## "floor_top": altura del suelo, "blocked": zonas a "clearance" metros o menos
 ## de plataformas (fijas, frágiles, móviles con su recorrido, trampolines) y

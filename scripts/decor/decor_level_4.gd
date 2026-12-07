@@ -264,6 +264,8 @@ func _build_clouds(info_1: MazeInfo, parkour_b: Node3D) -> void:
 		"count": 90, "area": Vector3(exit_marker.position.x + 50.0, 0.6, 70.0),
 		"puff_radii": Vector3(9.0, 0.7, 7.0), "scale_range": Vector2(0.8, 1.4), "seed_value": seed_value + 1,
 	})
+	# Fondo liso justo debajo: tapa la zona de caída entre las nubes.
+	add_void_bed("CloudsVoidFloor", parkour_b.global_transform * Vector3(exit_marker.position.x * 0.5, -4.7, 0.0), Vector3(exit_marker.position.x + 74.0, 0.2, 94.0), _color("cloud", Color("#CCDBF0")))
 	# Nubes altas y lejanas a los dos lados.
 	for side: float in [-1.0, 1.0]:
 		add_prop_at("clouds", "SkyClouds%d" % int(side), Vector3((from.x + to.x) * 0.5, to.y + 14.0, (from.z + to.z) * 0.5 + side * 95.0), 0.0, {

@@ -18,6 +18,14 @@ const KILL_ZONE_Y: float = -4.0
 
 
 func _ready() -> void:
+	# Las secciones se mueven aquí, pero el servidor de física tarda un paso en
+	# enterarse: hasta entonces sus colisiones siguen en el origen, sobre el
+	# jugador, y lo empujan 0,4 m. Se congela su física durante ese paso
+	# (igual que en los Niveles 2 a 5).
+	var player: Player = maze_1.get_node_or_null("Player") as Player
+	if player != null:
+		player.set_physics_process(false)
+
 	_assemble_sections()
 	_remove_duplicate_lighting()
 	_remove_section_kill_zones()
@@ -26,9 +34,11 @@ func _ready() -> void:
 
 	GameManager.register_level(LEVEL_PATH)
 
-	var player: Player = maze_1.get_node_or_null("Player") as Player
 	if player != null:
 		GameManager.set_initial_checkpoint(player.global_transform)
+		await get_tree().physics_frame
+		if is_instance_valid(player):
+			player.set_physics_process(true)
 
 
 ## Encadena Laberinto 1 → Parkour A → Laberinto 2 → Parkour B.

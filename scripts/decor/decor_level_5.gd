@@ -312,18 +312,7 @@ func _add_mist(node_name: String, center: Vector3, area: Vector3, puffs: int, pu
 	add_prop_at("clouds", node_name, center, 0.0, {
 		"count": puffs, "area": area, "puff_radii": Vector3(10.0, 0.6, 8.0), "scale_range": Vector2(0.8, 1.4), "seed_value": puff_seed,
 	})
-	var color: Color = _color("cloud", Color("#2B213B"))
-	var builder := DecorMeshBuilder.new()
-	# El color va en el material: el de vértice se queda en blanco.
-	builder.box(DecorMeshBuilder.xf(center - Vector3(0.0, 0.4, 0.0)), Vector3(area.x + 24.0, 0.2, area.z + 24.0), Color.WHITE)
-	var bed: MeshInstance3D = _add_mesh("%sBed" % node_name, builder.commit())
-	var material := StandardMaterial3D.new()
-	material.albedo_color = color
-	material.roughness = 1.0
-	material.emission_enabled = true
-	material.emission = color
-	material.emission_energy_multiplier = 0.18
-	bed.material_override = material
+	add_void_bed("%sBed" % node_name, center - Vector3(0.0, 0.4, 0.0), Vector3(area.x + 24.0, 0.2, area.z + 24.0), _color("cloud", Color("#2B213B")))
 
 
 func _build_particles(info_1: MazeInfo, info_2: MazeInfo, parkour_a: Node3D, parkour_b: Node3D) -> void:
