@@ -37,6 +37,15 @@ se mueve.
 
 El crujido de las plataformas frágiles ya existe (`crumble.wav`).
 
-## Niveles 4 y 5
+## Nivel 4 — Los Jardines Colgantes
+
+| Nodo | Bus | Archivo sugerido | Duración | Descripción | Estilo |
+|---|---|---|---|---|---|
+| `Audio/Ambient` | Ambient | `l4_ambient_garden.ogg` | Loop de 40–60 s | Pájaros, agua de fuente lejana, hojas movidas por una brisa suave | Mañana luminosa y abierta |
+| `Audio/Music` | Music | `l4_music_gardens.ogg` | Loop de 60–90 s | Arpa o guitarra clásica con una melodía ascendente, flauta de apoyo. 80–90 bpm | Ligereza y ganas de subir |
+
+El zumbido de los elevadores ya existe (`elevator_loop.wav`).
+
+## Nivel 5
 
 Se añadirán en sus fases.

@@ -73,7 +73,7 @@ func _apply_environment(world: WorldEnvironment) -> void:
 	sky_material.sky_top_color = level_theme.sky_top
 	sky_material.sky_horizon_color = level_theme.sky_horizon
 	sky_material.ground_horizon_color = level_theme.sky_horizon
-	sky_material.ground_bottom_color = level_theme.sky_horizon.darkened(0.35)
+	sky_material.ground_bottom_color = level_theme.sky_ground if level_theme.sky_ground.a > 0.0 else level_theme.sky_horizon.darkened(0.35)
 
 	if level_theme.sky_enabled:
 		env.background_mode = Environment.BG_SKY
@@ -81,7 +81,7 @@ func _apply_environment(world: WorldEnvironment) -> void:
 		env.background_mode = Environment.BG_COLOR
 		env.background_color = level_theme.sky_top
 	# Ambiente de color plano: más barato que derivarlo del cielo.
-	env.ambient_light_source = Environment.AMBIENT_SOURCE_COLOR
+	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY if level_theme.ambient_from_sky else Environment.AMBIENT_SOURCE_COLOR
 	env.ambient_light_color = level_theme.ambient_color
 	env.ambient_light_energy = level_theme.ambient_energy
 	env.fog_enabled = level_theme.fog_density > 0.0

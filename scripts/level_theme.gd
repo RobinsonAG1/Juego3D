@@ -22,6 +22,8 @@ const PALETTE_KEYS: Array[String] = [
 @export var sky_enabled: bool = true
 @export var sky_top: Color = Color("#7FB2D8")
 @export var sky_horizon: Color = Color("#DCE9EE")
+## Color del cielo por debajo del horizonte. Con alfa 0 se deriva de sky_horizon.
+@export var sky_ground: Color = Color(0.0, 0.0, 0.0, 0.0)
 
 @export_group("Sol")
 @export var sun_color: Color = Color("#FFF1D6")
@@ -33,6 +35,8 @@ const PALETTE_KEYS: Array[String] = [
 @export_group("Ambiente")
 @export var ambient_color: Color = Color("#BFD9E6")
 @export var ambient_energy: float = 0.6
+## Si se activa, la luz ambiental sale del cielo en vez de ambient_color.
+@export var ambient_from_sky: bool = false
 @export var fog_color: Color = Color("#CFE0E6")
 ## 0 desactiva la niebla.
 @export var fog_density: float = 0.004

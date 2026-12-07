@@ -15,6 +15,8 @@ enum Pictogram {
 	MOVING_LATERAL,  ## Losa sobre raíles que va y viene de lado.
 	CRUMBLING,  ## Losa agrietada que se deshace; la figura corre sin pararse.
 	LEVER_GATE,  ## Figura que acciona una palanca y una reja que se abre.
+	LOW_WALL,  ## Figura que salta por encima de un muro bajo.
+	JUMP_PAD,  ## Trampolín que lanza a la figura hasta una repisa alta.
 }
 
 const DEPTH: float = 0.04
@@ -104,6 +106,30 @@ func _build(builder: DecorMeshBuilder, _rng: RandomNumberGenerator) -> void:
 			_limb(Vector2(0.45, -0.27), 90.0, 0.17, 0.025)
 			_limb(Vector2(0.45, -0.1), -55.0, 0.07, 0.025)
 			_limb(Vector2(0.45, -0.1), -125.0, 0.07, 0.025)
+		Pictogram.LOW_WALL:
+			# Suelo, un bloque bajo y la figura en el aire pasando por encima.
+			_bar(Vector2(0.0, -0.29), Vector2(1.3, 0.025))
+			_bar(Vector2(0.0, -0.2), Vector2(0.3, 0.15))
+			_figure(Vector2(0.0, 0.03), 60.0, -50.0, 120.0, -120.0)
+			for i: int in 4:
+				var side: float = -1.0 if i < 2 else 1.0
+				var step: float = float(i % 2)
+				_disc(Vector2(side * (0.3 + 0.12 * step), -0.02 - 0.09 * step), 0.014)
+			_arrow(Vector2(0.52, 0.12))
+		Pictogram.JUMP_PAD:
+			# Trampolín con su muelle, la figura lanzada y la repisa alta.
+			_bar(Vector2(-0.3, -0.29), Vector2(0.7, 0.025))
+			_bar(Vector2(-0.3, -0.19), Vector2(0.34, 0.04))
+			_limb(Vector2(-0.4, -0.28), 35.0, 0.11, 0.02)
+			_limb(Vector2(-0.2, -0.28), 145.0, 0.11, 0.02)
+			_figure(Vector2(-0.3, 0.02), 15.0, -15.0, 160.0, -160.0)
+			for side: float in [-1.0, 1.0]:
+				var foot := Vector2(-0.3 + side * 0.24, -0.1)
+				_limb(foot, 90.0, 0.2, 0.025)
+				_limb(foot + Vector2(0.0, 0.2), -55.0, 0.07, 0.025)
+				_limb(foot + Vector2(0.0, 0.2), -125.0, 0.07, 0.025)
+			_bar(Vector2(0.45, -0.1), Vector2(0.4, 0.4))
+			_bar(Vector2(0.45, 0.12), Vector2(0.5, 0.04))
 	_builder = null
 
 

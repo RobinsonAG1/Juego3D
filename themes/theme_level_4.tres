@@ -1,63 +1,69 @@
 [gd_resource type="Resource" script_class="LevelTheme" format=3]
 
-[ext_resource type="Script" path="res://scripts/level_theme.gd" id="1_2eltu"]
+[ext_resource type="Script" path="res://scripts/level_theme.gd" id="1_theme"]
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_xylga"]
-albedo_color = Color(0.47843137, 0.41568628, 0.33333334, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_wall"]
+albedo_color = Color(0.27, 0.42, 0.24, 1)
+roughness = 1.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4twd6"]
-albedo_color = Color(0.11764706, 0.15294118, 0.2509804, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_floor"]
+albedo_color = Color(0.62, 0.6, 0.52, 1)
+roughness = 1.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_ivood"]
-albedo_color = Color(0.9019608, 0.91764706, 0.9490196, 1)
-emission_enabled = true
-emission = Color(0.9019608, 0.91764706, 0.9490196, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_correct"]
+albedo_color = Color(0.74, 0.72, 0.64, 1)
+roughness = 1.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_4sryu"]
-albedo_color = Color(0.6392157, 0.6745098, 0.72156864, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_deadend"]
+albedo_color = Color(0.48, 0.47, 0.4, 1)
+roughness = 1.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_8kpmy"]
-albedo_color = Color(0.30588236, 0.3372549, 0.4, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_stone"]
+albedo_color = Color(0.9, 0.88, 0.82, 1)
+roughness = 1.0
 
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_yl0cb"]
-albedo_color = Color(0.43529412, 0.47058824, 0.5294118, 1)
-
-[sub_resource type="StandardMaterial3D" id="StandardMaterial3D_mi1qb"]
-albedo_color = Color(0.5568628, 0.59607846, 0.6509804, 1)
+[sub_resource type="StandardMaterial3D" id="Mat_water"]
+albedo_color = Color(0.72, 0.84, 0.88, 1)
+roughness = 0.3
 
 [resource]
-script = ExtResource("1_2eltu")
-display_name = "La Torre de los Vientos (noche)"
+script = ExtResource("1_theme")
+display_name = "Los Jardines Colgantes (mañana)"
 palette = {
-"cloth": Color(0.3529412, 0.41568628, 0.54901963, 1),
-"cloud": Color(0.7882353, 0.8235294, 0.9019608, 1),
-"crystal": Color(0.9019608, 0.91764706, 0.9490196, 1),
+"cloth": Color(0.74, 0.56, 0.46, 1),
+"cloud": Color(0.8, 0.86, 0.94, 1),
+"crystal": Color(0.72, 0.84, 0.88, 1),
 "flame": Color(1, 0.85, 0.5, 1),
-"metal": Color(0.47843137, 0.41568628, 0.33333334, 1),
-"moon": Color(0.9019608, 0.91764706, 0.9490196, 1),
-"moss": Color(0.2901961, 0.3529412, 0.30588236, 1),
-"night": Color(0.11764706, 0.15294118, 0.2509804, 1),
-"stone": Color(0.5568628, 0.59607846, 0.6509804, 1),
-"stone_dark": Color(0.30588236, 0.3372549, 0.4, 1),
-"trim": Color(0.7058824, 0.7372549, 0.78431374, 1)
+"leaf": Color(0.33, 0.5, 0.28, 1),
+"metal": Color(0.5, 0.45, 0.36, 1),
+"moss": Color(0.4, 0.56, 0.33, 1),
+"petal": Color(0.95, 0.8, 0.82, 1),
+"stone": Color(0.9, 0.88, 0.82, 1),
+"stone_dark": Color(0.62, 0.6, 0.54, 1),
+"trim": Color(0.97, 0.96, 0.92, 1),
+"water": Color(0.72, 0.84, 0.88, 1),
+"wood": Color(0.44, 0.36, 0.28, 1)
 }
-sky_top = Color(0.043137256, 0.07058824, 0.14901961, 1)
-sky_horizon = Color(0.16862746, 0.22745098, 0.4, 1)
-sun_color = Color(0.6862745, 0.76862746, 1, 1)
-sun_energy = 0.35
-sun_rotation = Vector3(-35, -120, 0)
-ambient_color = Color(0.16862746, 0.20784314, 0.34509805, 1)
-ambient_energy = 0.7
-fog_color = Color(0.11764706, 0.15294118, 0.2509804, 1)
+sky_top = Color(0.38, 0.62, 0.92, 1)
+sky_horizon = Color(0.96, 0.91, 0.78, 1)
+sky_ground = Color(0.3, 0.36, 0.28, 1)
+sun_color = Color(1, 0.9, 0.75, 1)
+sun_energy = 1.1
+sun_rotation = Vector3(-30, -45, 0)
+ambient_color = Color(0.7, 0.78, 0.86, 1)
+ambient_energy = 0.8
+ambient_from_sky = true
+fog_color = Color(0.9, 0.9, 0.85, 1)
 fog_density = 0.003
-glow_enabled = true
-wall_material = SubResource("StandardMaterial3D_mi1qb")
-floor_material = SubResource("StandardMaterial3D_yl0cb")
-floor_correct_material = SubResource("StandardMaterial3D_4sryu")
-floor_deadend_material = SubResource("StandardMaterial3D_8kpmy")
+fog_sky_affect = 0.3
+glow_enabled = false
+wall_material = SubResource("Mat_wall")
+floor_material = SubResource("Mat_floor")
+floor_correct_material = SubResource("Mat_correct")
+floor_deadend_material = SubResource("Mat_deadend")
 accent_materials = {
-"bronze": SubResource("StandardMaterial3D_xylga"),
-"moon": SubResource("StandardMaterial3D_ivood"),
-"night": SubResource("StandardMaterial3D_4twd6")
+"stone_white": SubResource("Mat_stone"),
+"water": SubResource("Mat_water")
 }
-tonemap_exposure = 1.4
+tonemap_exposure = 1.0
+tonemap_white = 1.0

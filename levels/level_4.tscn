@@ -1,4 +1,4 @@
-[gd_scene load_steps=13 format=3]
+[gd_scene load_steps=14 format=3]
 
 [ext_resource type="Script" path="res://scripts/levels/level_4.gd" id="1_level"]
 [ext_resource type="PackedScene" path="res://levels/level_4/maze_1.tscn" id="2_maze1"]
@@ -8,6 +8,7 @@
 [ext_resource type="Script" path="res://scripts/levels/level_assembler.gd" id="6_assembler"]
 [ext_resource type="PackedScene" path="res://prefabs/player/player.tscn" id="7_player"]
 [ext_resource type="PackedScene" path="res://prefabs/world/kill_zone.tscn" id="8_killzone"]
+[ext_resource type="PackedScene" path="res://scenes/decor/decor_level_4.tscn" id="9_decor"]
 
 [sub_resource type="ProceduralSkyMaterial" id="Sky_morning"]
 sky_top_color = Color(0.38, 0.62, 0.92, 1)
@@ -61,3 +62,5 @@ shadow_enabled = true
 [node name="KillZone" parent="." instance=ExtResource("8_killzone")]
 position = Vector3(0, -30, 0)
 size = Vector3(1, 2, 1)
+
+[node name="Decor" parent="." instance=ExtResource("9_decor")]

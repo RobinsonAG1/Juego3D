@@ -22,6 +22,8 @@ const DIRECTIONS: Array[Vector2i] = [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0
 
 @export var level_theme: LevelTheme
 @export var seed_value: int = 7
+## Si se desactiva, el tema no cambia los materiales de los laberintos.
+@export var theme_mazes: bool = true
 @export_group("Laberintos")
 ## Pinta el camino correcto y los callejones con los suelos del tema.
 @export var floor_patches: bool = true
@@ -155,6 +157,7 @@ func _apply_theme() -> void:
 	applier.environment_path = applier.get_path_to(world) if world != null else NodePath()
 	applier.sun_path = applier.get_path_to(sun) if sun != null else NodePath()
 	applier.targets_root = applier.get_path_to(level)
+	applier.apply_to_mazes = theme_mazes
 	applier.apply(level_theme)
 
 
@@ -344,6 +347,61 @@ func add_islet(top: Vector3, radius: float) -> Node3D:
 	return add_prop_at("rock", "Islet%d" % index, top - Vector3(0.0, radius * 1.25, 0.0), _rng.randf_range(0.0, 360.0), {
 		"pieces": 1, "radii": Vector3(radius, radius * 0.78, radius), "jitter": 0.14, "seed_value": index,
 	})
+
+
+## Planta de un foso de parkour: {"area": Rect2 del suelo con margen,
+## "floor_top": altura del suelo, "blocked": zonas a "clearance" metros o menos
+## de plataformas (fijas, frágiles, móviles con su recorrido, trampolines) y
+## rampas}. En coordenadas locales de la sección. Vacío si no hay foso.
+func pit_layout(section: Node3D, clearance: float = 3.0) -> Dictionary:
+	var floor_rect := Rect2()
+	var floor_top: float = 0.0
+	var blocked: Array[Rect2] = []
+	for table: String in ["platform_table", "crumbling_table", "jump_pad_table", "moving_platform_table"]:
+		var entries: Variant = section.get(table)
+		if entries == null:
+			continue
+		for entry: Dictionary in entries:
+			var center: Vector3 = entry["position"]
+			var size: Vector3 = entry.get("size", Vector3(3.0, 0.5, 3.0))
+			var travel: Vector3 = entry.get("travel", Vector3.ZERO)
+			var rect := Rect2(center.x - size.x * 0.5, center.z - size.z * 0.5, size.x, size.z)
+			rect = rect.expand(rect.position + Vector2(travel.x, travel.z)).expand(rect.end + Vector2(travel.x, travel.z))
+			if bool(entry.get("centered", false)):
+				rect = rect.expand(rect.position - Vector2(travel.x, travel.z)).expand(rect.end - Vector2(travel.x, travel.z))
+			match String(entry.get("kind", "platform")):
+				"floor":
+					floor_rect = rect
+					floor_top = center.y + size.y * 0.5
+				"wall":
+					pass
+				_:
+					blocked.append(rect.grow(clearance))
+	var ramps: Variant = section.get("ramp_table")
+	if ramps != null:
+		for entry: Dictionary in ramps:
+			var origin: Vector3 = entry["position"]
+			var forward: Vector3 = Basis(Vector3.UP, deg_to_rad(float(entry.get("yaw_degrees", 0.0)))) * Vector3.RIGHT
+			var end: Vector3 = origin + forward * float(entry["run"])
+			var ramp := Rect2(Vector2(minf(origin.x, end.x), minf(origin.z, end.z)), Vector2(absf(end.x - origin.x), absf(end.z - origin.z)))
+			blocked.append(ramp.grow(float(entry.get("width", 3.0)) * 0.5 + 0.6))
+	if floor_rect.size == Vector2.ZERO:
+		return {}
+	return {"area": floor_rect.grow(-0.5), "floor_top": floor_top, "blocked": blocked}
+
+
+## Punto al azar de "area" fuera de las zonas bloqueadas, o (INF, INF).
+func free_spot(area: Rect2, blocked: Array) -> Vector2:
+	for attempt: int in 16:
+		var spot := Vector2(_rng.randf_range(area.position.x, area.end.x), _rng.randf_range(area.position.y, area.end.y))
+		var free: bool = true
+		for rect: Rect2 in blocked:
+			if rect.has_point(spot):
+				free = false
+				break
+		if free:
+			return spot
+	return Vector2(INF, INF)
 
 
 # --- Piezas ------------------------------------------------------------------
